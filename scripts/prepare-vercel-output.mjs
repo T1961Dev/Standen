@@ -11,6 +11,7 @@ const EXCLUDE_FILES = new Set([
     "package.json",
     "package-lock.json",
     "vercel.json",
+    "middleware.js",
 ]);
 
 function shouldCopyFile(name) {

@@ -5,6 +5,7 @@ import { SITE } from "./partials.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP_DIRS = new Set([".git", "node_modules", "content", "public", "scripts"]);
+const LEGAL_SITE = "https://legal.standen.io";
 const LEGACY_NO_INDEX = new Set(["blog-post.html", "case-study.html", "guide.html"]);
 
 function walk(dir, files = []) {
@@ -118,8 +119,10 @@ for (const file of files) {
     if (textLength(/<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/i, html) < 50) {
         errors.push(`${r} is missing a useful meta description`);
     }
+    // Pages under legal/ are served from their own host (see middleware.js).
+    const canonicalBase = r.startsWith("legal/") ? LEGAL_SITE : SITE;
     const canonicalRe = new RegExp(
-        `<link\\s+rel=["']canonical["'][^>]*href=["']${SITE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/[^"']*["']`,
+        `<link\\s+rel=["']canonical["'][^>]*href=["']${canonicalBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/[^"']*["']`,
         "i"
     );
     if (!canonicalRe.test(html)) {

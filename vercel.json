@@ -5,6 +5,9 @@
   "functions": {
     "api/waitlist.js": {
       "maxDuration": 10
+    },
+    "api/demo.js": {
+      "maxDuration": 10
     }
   },
   "headers": [
