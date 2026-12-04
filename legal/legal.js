@@ -290,7 +290,7 @@
         });
     });
 
-    // Demo request form: posts to /api/demo, which emails the request.
+    // Demo request form: FormSubmit emails each request to tomas@standen.io.
     var form = $("demoForm");
     if (form) {
         var status = $("demoStatus");
@@ -482,8 +482,8 @@
             if (event.target.name) setError(event.target.name, "");
         });
 
-        // Delivery 1: FormSubmit, called from the browser. It refuses requests that
-        // come from our server's network, so this cannot move into /api/demo.
+        // Requests are delivered by FormSubmit, called straight from the browser.
+        // It refuses requests from a server's network, so there is no endpoint of our own.
         var viaFormSubmit = async function (data) {
             var controller = new AbortController();
             var timer = setTimeout(function () { controller.abort(); }, 10000);
@@ -550,24 +550,7 @@
 
             if (await viaFormSubmit(data)) { sent(); return; }
 
-            // Delivery 2: our own endpoint, which sends through Resend.
-            try {
-                var response = await fetch("/api/demo", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(data)
-                });
-                var result = await response.json().catch(function () { return {}; });
-                if (response.ok && result.ok) { sent(); return; }
-                if (result.errors) {
-                    Object.keys(result.errors).forEach(function (name) { setError(name, result.errors[name]); });
-                    say("Please check the highlighted fields.", true);
-                } else {
-                    sayWithEmail("We could not send your request.", data);
-                }
-            } catch (err) {
-                sayWithEmail("We could not send your request.", data);
-            }
+            sayWithEmail("We could not send your request.", data);
             submit.disabled = false;
         });
     }

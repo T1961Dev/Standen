@@ -204,20 +204,6 @@ http
       }
     }
 
-    if (pathname === '/api/demo') {
-      try {
-        loadLocalEnv();
-        delete require.cache[path.resolve(ROOT, 'api', 'demo.js')];
-        const handler = require('./api/demo.js');
-        return handler(req, res);
-      } catch (err) {
-        console.error('Demo API error', err);
-        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: false, error: 'Demo API failed to load.' }));
-        return;
-      }
-    }
-
     if (pathname === '/__dev-reload') {
       res.writeHead(200, {
         'Content-Type': 'text/event-stream',
