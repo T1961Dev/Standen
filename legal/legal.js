@@ -482,6 +482,40 @@
             if (event.target.name) setError(event.target.name, "");
         });
 
+        // Delivery 1: FormSubmit, called from the browser. It refuses requests that
+        // come from our server's network, so this cannot move into /api/demo.
+        var viaFormSubmit = async function (data) {
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 10000);
+            try {
+                var response = await fetch("https://formsubmit.co/ajax/tomas@standen.io", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({
+                        "_subject": "Demo request: " + data.name + ", " + data.firm,
+                        "_replyto": data.email,
+                        "_template": "table",
+                        "_captcha": "false",
+                        "Name": data.name,
+                        "Work email": data.email,
+                        "Firm": data.firm,
+                        "Role": data.role || "Not given",
+                        "Litigators in the team": data.team_size || "Not given",
+                        "Research tools today": data.current_tools || "Not given",
+                        "Would consider the pilot": data.pilot || "Not given",
+                        "What to cover on the demo": data.question || "Not given"
+                    }),
+                    signal: controller.signal
+                });
+                var result = await response.json().catch(function () { return {}; });
+                return response.ok && String(result.success) === "true";
+            } catch (err) {
+                return false;
+            } finally {
+                clearTimeout(timer);
+            }
+        };
+
         form.addEventListener("submit", async function (event) {
             event.preventDefault();
             if (submit.disabled) return;
@@ -506,6 +540,17 @@
 
             submit.disabled = true;
             say("Sending your request…");
+            var sent = function () {
+                form.classList.add("is-sent");
+                done.focus();
+            };
+
+            // A filled honeypot is a bot: accept it quietly and send nothing.
+            if (data.website) { sent(); return; }
+
+            if (await viaFormSubmit(data)) { sent(); return; }
+
+            // Delivery 2: our own endpoint, which sends through Resend.
             try {
                 var response = await fetch("/api/demo", {
                     method: "POST",
@@ -513,11 +558,7 @@
                     body: JSON.stringify(data)
                 });
                 var result = await response.json().catch(function () { return {}; });
-                if (response.ok && result.ok) {
-                    form.classList.add("is-sent");
-                    done.focus();
-                    return;
-                }
+                if (response.ok && result.ok) { sent(); return; }
                 if (result.errors) {
                     Object.keys(result.errors).forEach(function (name) { setError(name, result.errors[name]); });
                     say("Please check the highlighted fields.", true);
