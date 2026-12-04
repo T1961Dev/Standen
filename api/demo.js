@@ -2,11 +2,19 @@
  * POST /api/demo
  * Emails a demo request from the Standen Legal landing page (legal.standen.io).
  *
- * Env (Vercel / local):
- *   RESEND_API_KEY   (required)
- *   DEMO_NOTIFY_TO   (where requests are delivered; falls back to WAITLIST_NOTIFY_TO)
- *   DEMO_FROM_EMAIL  (optional, default "Standen Legal <demo@standen.io>")
+ * Delivery goes through FormSubmit (formsubmit.co), which needs no API key.
+ * The inbox has to be activated once: FormSubmit emails an activation link the
+ * first time a request is sent to a new address. If FormSubmit fails, the
+ * request is retried through Resend when a key is set.
+ *
+ * Env (Vercel / local), all optional:
+ *   DEMO_FORMSUBMIT_TO  (inbox for FormSubmit, default tomas@standen.io)
+ *   RESEND_API_KEY      (enables the Resend retry)
+ *   DEMO_NOTIFY_TO      (inbox for the Resend retry, default tomas@standen.io)
+ *   DEMO_FROM_EMAIL     (Resend sender, default "Standen Legal <demo@standen.io>")
  */
+
+const SITE = "https://legal.standen.io";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 
@@ -125,7 +133,59 @@ function buildEmail(data) {
   return { subject: `Demo request: ${data.name}, ${data.firm}`, text };
 }
 
+async function sendViaFormSubmit(data) {
+  const to = process.env.DEMO_FORMSUBMIT_TO || "tomas@standen.io";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(to), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Origin: SITE,
+        Referer: SITE + "/book",
+      },
+      body: JSON.stringify({
+        _subject: buildEmail(data).subject,
+        _replyto: data.email,
+        _template: "table",
+        _captcha: "false",
+        Name: data.name,
+        "Work email": data.email,
+        Firm: data.firm,
+        Role: data.role || "Not given",
+        "Litigators in the team": data.team_size || "Not given",
+        "Research tools today": data.current_tools || "Not given",
+        "Would consider the pilot": data.pilot || "Not given",
+        "What to cover on the demo": data.question || "Not given",
+      }),
+      signal: controller.signal,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || String(result.success) !== "true") {
+      throw new Error(result.message || "FormSubmit answered " + response.status);
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function sendRequest(data) {
+  try {
+    await sendViaFormSubmit(data);
+    return;
+  } catch (err) {
+    console.error("Demo request: FormSubmit failed", err.message);
+    if (!process.env.RESEND_API_KEY) {
+      err.code = "SEND";
+      throw err;
+    }
+  }
+  await sendViaResend(data);
+}
+
+async function sendViaResend(data) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     const err = new Error("RESEND_API_KEY is not set.");
