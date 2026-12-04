@@ -31,6 +31,9 @@ function stripUrl(raw) {
     return value.split("#")[0].split("?")[0] || "/";
 }
 
+// Clean paths on legal.standen.io, served by middleware.js. Only valid in files under legal/.
+const LEGAL_PRETTY = new Set(["/", "/product", "/trust", "/pilot", "/questions", "/book", "/privacy", "/terms"]);
+
 function isPrettyPath(urlPath) {
     if (!urlPath) return false;
     if (urlPath === "/work" || urlPath === "/build" || urlPath === "/process" || urlPath === "/faqs") return true;
@@ -82,6 +85,7 @@ for (const file of files) {
     for (const match of html.matchAll(/\s(?:href|src|action)=["']([^"']+)["']/gi)) {
         const target = stripUrl(match[1]);
         if (!target || !target.startsWith("/")) continue;
+        if (r.startsWith("legal/") && LEGAL_PRETTY.has(target)) continue;
         if (target !== "/" && !path.posix.extname(target) && !isPrettyPath(target)) {
             errors.push(`${r} links to rewrite-only path ${target}; use the concrete .html file for clickable links`);
         }

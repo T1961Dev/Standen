@@ -137,7 +137,7 @@ async function sendRequest(data) {
   const { subject, text } = buildEmail(data);
   const { error } = await resend.emails.send({
     from: process.env.DEMO_FROM_EMAIL || "Standen Legal <demo@standen.io>",
-    to: [process.env.DEMO_NOTIFY_TO || process.env.WAITLIST_NOTIFY_TO || "tomas@standen.io"],
+    to: [process.env.DEMO_NOTIFY_TO || "tomas@standen.io"],
     replyTo: data.email,
     subject,
     text,

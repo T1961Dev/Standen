@@ -15,6 +15,57 @@
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    // Clean section URLs: /book opens the page at the booking section.
+    // middleware.js serves this page for each of these paths on legal.standen.io.
+    var ROUTES = { "/": "top", "/product": "product", "/trust": "checked", "/pilot": "pilot", "/questions": "questions", "/book": "book" };
+    var loc = window.location;
+
+    function pathFor(id) {
+        for (var key in ROUTES) if (ROUTES[key] === id) return key;
+        return null;
+    }
+    function normalise(pathname) {
+        return pathname.replace(/\/+$/, "") || "/";
+    }
+    function show(path, behavior) {
+        if (path === "/") { window.scrollTo({ top: 0, behavior: behavior }); return; }
+        var target = $(ROUTES[path]);
+        if (target) target.scrollIntoView({ behavior: behavior, block: "start" });
+    }
+
+    // An old /legal/index.html#book address on the legal host becomes /book.
+    if (/^legal\./.test(loc.hostname) && loc.pathname === "/legal/index.html") {
+        history.replaceState(null, "", pathFor(loc.hash.slice(1)) || "/");
+    }
+    // Opened as a file path (for example on www), fall back to #anchors.
+    var cleanUrls = !/\.html$/.test(loc.pathname);
+
+    if (cleanUrls) {
+        var first = normalise(loc.pathname);
+        if (first !== "/" && ROUTES[first]) {
+            var userMoved = false;
+            var markMoved = function () { userMoved = true; };
+            ["wheel", "touchstart", "keydown"].forEach(function (type) {
+                window.addEventListener(type, markMoved, { passive: true, once: true });
+            });
+            show(first, "instant");
+            // Fonts and images can shift the layout after the first jump.
+            window.addEventListener("load", function () { if (!userMoved) show(first, "instant"); });
+        }
+    }
+
+    doc.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        var link = event.target.closest ? event.target.closest("a[href]") : null;
+        if (!link || link.target === "_blank" || link.origin !== loc.origin || link.hash) return;
+        var path = normalise(link.pathname);
+        if (!Object.prototype.hasOwnProperty.call(ROUTES, path)) return;
+        event.preventDefault();
+        show(path, reduce ? "instant" : "smooth");
+        var url = cleanUrls ? path : (path === "/" ? loc.pathname : "#" + ROUTES[path]);
+        if (url !== (cleanUrls ? normalise(loc.pathname) : loc.hash || loc.pathname)) history.pushState(null, "", url);
+    });
+
     // Scroll reveal
     var reveals = [].slice.call(doc.querySelectorAll(".rv"));
     if (reduce || !("IntersectionObserver" in window)) {
@@ -270,6 +321,32 @@
             status.classList.toggle("is-bad", !!bad);
         };
 
+        // If the request cannot be sent, offer the same details as a ready-made email,
+        // so a failed send is never a dead end.
+        var sayWithEmail = function (message, data) {
+            var lines = [
+                "Name: " + data.name,
+                "Work email: " + data.email,
+                "Firm: " + data.firm,
+                "Role: " + (data.role || "Not given"),
+                "Litigators in the team: " + (data.team_size || "Not given"),
+                "Research tools today: " + (data.current_tools || "Not given"),
+                "Would consider the pilot: " + (data.pilot || "Not given"),
+                "",
+                "What to cover on the demo:",
+                data.question || "Not given"
+            ];
+            var link = doc.createElement("a");
+            link.href = "mailto:tomas@standen.io?subject=" +
+                encodeURIComponent("Demo request: " + data.name + ", " + data.firm) +
+                "&body=" + encodeURIComponent(lines.join("\n"));
+            link.textContent = "Send it by email instead";
+            status.textContent = message + " ";
+            status.appendChild(link);
+            status.appendChild(doc.createTextNode("."));
+            status.classList.add("is-bad");
+        };
+
         // Dropdowns: each native select becomes a listbox in the page's own style.
         [].slice.call(form.querySelectorAll("select")).forEach(function (select) {
             var label = form.querySelector('label[for="' + select.id + '"]');
@@ -445,10 +522,10 @@
                     Object.keys(result.errors).forEach(function (name) { setError(name, result.errors[name]); });
                     say("Please check the highlighted fields.", true);
                 } else {
-                    say(result.error || "We could not send your request. Please try again in a moment.", true);
+                    sayWithEmail("We could not send your request.", data);
                 }
             } catch (err) {
-                say("We could not send your request. Check your connection and try again.", true);
+                sayWithEmail("We could not send your request.", data);
             }
             submit.disabled = false;
         });

@@ -72,6 +72,18 @@ const MIME = {
   '.xml': 'application/xml; charset=utf-8',
 };
 
+// Keep in step with the routes in middleware.js.
+const LEGAL_ROUTES = {
+  '/': 'legal/index.html',
+  '/product': 'legal/index.html',
+  '/trust': 'legal/index.html',
+  '/pilot': 'legal/index.html',
+  '/questions': 'legal/index.html',
+  '/book': 'legal/index.html',
+  '/privacy': 'legal/privacy.html',
+  '/terms': 'legal/terms.html',
+};
+
 const RELOAD_EXT = new Set([
   '.html', '.css', '.js', '.json',
   '.png', '.jpg', '.jpeg', '.webp', '.svg', '.woff2',
@@ -218,6 +230,13 @@ http
         reloadClients.delete(res);
       });
       return;
+    }
+
+    // legal.standen.io is served from legal/ (see middleware.js).
+    // Locally, open http://legal.localhost:<port>/ to get the same routing.
+    const host = String(req.headers.host || '').toLowerCase().split(':')[0];
+    if (host.startsWith('legal.') && LEGAL_ROUTES[pathname || '/']) {
+      return sendHtml(res, path.join(ROOT, LEGAL_ROUTES[pathname || '/']));
     }
 
     if (pathname === '/' || pathname === '') {
