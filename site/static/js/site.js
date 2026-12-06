@@ -370,28 +370,10 @@
       sending = true; btn.classList.add("is-busy"); status.textContent = "";
       // Outside the live domain (local preview) nothing is sent: the form only shows the confirmation page.
       if (!live) { setTimeout(function () { end(); done(); }, 500); return; }
-      // 1. Our own endpoint. 2. If it is down or not set up, the hosted form service. 3. Otherwise a ready-made email.
-      post(f.getAttribute("data-endpoint"), { name: data.name, email: data.email, company: data.company, message: data.message, source_path: location.pathname }, 10000)
-        .then(function (r) {
-          if (r.ok && r.body.ok === true) return true;
-          if (r.status === 400 && r.body.errors) {
-            // The server disagreed with a field: show it where the visitor can fix it.
-            Object.keys(r.body.errors).forEach(function (k) { var input = f.elements[k]; var field = input && input.closest ? input.closest(".field") : null; if (field) { field.classList.add("is-invalid"); input.setAttribute("aria-invalid", "true"); } });
-            var first = $(".is-invalid input, .is-invalid textarea", f); if (first) first.focus();
-            return "invalid";
-          }
-          throw new Error(String(r.status));
-        })
-        .catch(function () {
-          return post(f.getAttribute("action"), { name: data.name, email: data.email, company: data.company, message: data.message, _replyto: data.email, _subject: "New enquiry from standen.io", _template: "table", _captcha: "false" }, 8000)
-            .then(function (r) { return r.ok && String(r.body.success) === "true"; }, function () { return false; });
-        })
-        .then(function (sent) {
-          end();
-          if (sent === true) done();
-          else if (sent === "invalid") btn.classList.remove("is-busy");
-          else fail(data);
-        });
+      // FormSubmit delivers the enquiry. If it does not confirm in time, the visitor gets a ready-made email instead.
+      post(f.getAttribute("action"), { name: data.name, email: data.email, company: data.company, message: data.message, _replyto: data.email, _subject: "New enquiry from standen.io", _template: "table", _captcha: "false" }, 12000)
+        .then(function (r) { return r.ok && String(r.body.success) === "true"; }, function () { return false; })
+        .then(function (sent) { end(); if (sent) done(); else fail(data); });
     });
   }
 

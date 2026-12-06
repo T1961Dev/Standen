@@ -6,9 +6,6 @@
   "functions": {
     "api/waitlist.js": {
       "maxDuration": 10
-    },
-    "api/contact.js": {
-      "maxDuration": 15
     }
   },
   "headers": [
