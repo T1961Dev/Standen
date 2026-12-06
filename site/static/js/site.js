@@ -46,17 +46,19 @@
       return;
     }
     splits.forEach(split);
+    // Each reveal plays once. When it ends its hooks come off, so no later style or layout change can run it again.
     function show(el) {
       el.classList.add("is-in");
       if (el.hasAttribute("data-reveal")) {
-        var cs = getComputedStyle(el);
-        var wait = (parseFloat(cs.getPropertyValue("--d")) || 0) + (parseFloat(cs.getPropertyValue("--i")) || 0) * 80 + 1300;
-        setTimeout(function () { el.removeAttribute("data-reveal"); el.classList.remove("is-in"); }, wait);
+        el.addEventListener("animationend", function end(e) {
+          if (e.target !== el) return;
+          el.removeEventListener("animationend", end);
+          el.removeAttribute("data-reveal"); el.classList.remove("is-in");
+        });
       }
-      // Once a headline has landed its word masks come off, so nothing can clip the letters.
       if (el.hasAttribute("data-split")) {
-        var d = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
-        setTimeout(function () { el.classList.add("is-done"); }, d + $$(".w", el).length * 45 + 1300);
+        var words = $$(".w > span", el), lastWord = words[words.length - 1];
+        if (lastWord) lastWord.addEventListener("animationend", function () { el.removeAttribute("data-split"); el.classList.remove("is-in"); }, { once: true });
       }
     }
     var io = new IntersectionObserver(function (entries) {
@@ -120,7 +122,18 @@
     }
     set(false);
     btn.addEventListener("click", function () { set(btn.getAttribute("aria-expanded") !== "true"); });
-    menu.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+    // A link to another page leaves the menu as it is: the page change takes it away in one move.
+    // Closing it here as well would play two exits on top of each other.
+    menu.addEventListener("click", function (e) {
+      var a = e.target.closest("a"); if (!a) return;
+      var same = a.pathname === location.pathname && a.hash;
+      if (same || a.target === "_blank" || /^(mailto|tel):/.test(a.getAttribute("href") || "")) set(false);
+    });
+    // Coming back to this page from history: the menu must not still be open.
+    win.addEventListener("pageshow", function (e) {
+      if (!e.persisted || !menu.classList.contains("is-open")) return;
+      menu.style.transition = "none"; set(false); void menu.offsetWidth; menu.style.transition = "";
+    });
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.classList.contains("is-open")) { set(false); btn.focus(); } });
     win.matchMedia("(min-width: 1000px)").addEventListener("change", function (e) { if (e.matches) set(false); });
   }
@@ -338,11 +351,15 @@
 
   win.addEventListener("pageshow", function () { var b = $("form[data-contact] .is-busy"); if (b) b.classList.remove("is-busy"); });
 
-  function init() { reveals(); nav(); faqs(); scrollFx(); cursor(); insights(); toc(); form(); }
-  var started = false;
-  function start() { if (started) return; started = true; init(); }
-  // Wait briefly for the typeface so headlines do not reflow mid-animation.
-  if (doc.fonts && doc.fonts.ready) { doc.fonts.ready.then(start); setTimeout(start, 700); }
-  else if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", start);
-  else start();
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var quiet = function (p) { return Promise.resolve(p).then(function () {}, function () {}); };
+  nav(); faqs(); scrollFx(); cursor(); insights(); toc(); form();
+  // The entrance starts once: after the typeface is in (so headlines cannot re-wrap mid-rise) and after any
+  // page-to-page cross-fade has finished (so the two never overlap). Both waits are capped.
+  if (plain) reveals();
+  else {
+    var font = doc.fonts && doc.fonts.load ? quiet(doc.fonts.load('600 1em "Hanken Grotesk"')) : Promise.resolve();
+    var fade = new Promise(function (r) { requestAnimationFrame(function () { r(); }); }).then(function () { return win.__vt ? quiet(win.__vt) : null; });
+    Promise.all([Promise.race([font, wait(1200)]), Promise.race([fade, wait(900)])]).then(reveals);
+  }
 })();
