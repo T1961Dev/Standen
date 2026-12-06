@@ -2,7 +2,11 @@
 (function () {
   "use strict";
   var doc = document, root = doc.documentElement, win = window;
+  win.__standen = true;
   var reduce = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // If this script arrived so late that the page already showed itself, leave the content alone.
+  var plain = reduce || !root.classList.contains("js");
+  var coarse = win.matchMedia("(pointer: coarse)").matches;
   var fine = win.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var $ = function (s, c) { return (c || doc).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || doc).querySelectorAll(s)); };
@@ -36,7 +40,7 @@
     });
     var splits = $$("[data-split]");
     var items = $$("[data-reveal]").concat(splits, $$(".showcase"));
-    if (reduce || !("IntersectionObserver" in win)) {
+    if (plain || !("IntersectionObserver" in win)) {
       splits.forEach(function (el) { el.classList.add("is-split"); });
       items.forEach(function (el) { el.classList.add("is-in"); });
       return;
@@ -49,7 +53,11 @@
         var wait = (parseFloat(cs.getPropertyValue("--d")) || 0) + (parseFloat(cs.getPropertyValue("--i")) || 0) * 80 + 1300;
         setTimeout(function () { el.removeAttribute("data-reveal"); el.classList.remove("is-in"); }, wait);
       }
-      if (el.classList.contains("showcase")) setTimeout(function () { el.classList.add("is-live"); }, 1700);
+      // Once a headline has landed its word masks come off, so nothing can clip the letters.
+      if (el.hasAttribute("data-split")) {
+        var d = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
+        setTimeout(function () { el.classList.add("is-done"); }, d + $$(".w", el).length * 45 + 1300);
+      }
     }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -82,13 +90,17 @@
   /* ---- Navigation: condenses, hides on the way down, returns on the way up ---- */
   function nav() {
     var el = $(".nav"); if (!el) return;
-    var last = win.scrollY, ticking = false;
+    var last = Math.max(0, win.scrollY), turn = last, dir = 0, ticking = false;
     function update() {
-      var y = win.scrollY;
-      el.classList.toggle("is-scrolled", y > 8);
+      var y = Math.max(0, win.scrollY), max = root.scrollHeight - win.innerHeight;
+      // Two thresholds each, so resting near a boundary cannot make the bar flap.
+      if (y > 24) el.classList.add("is-scrolled"); else if (y < 6) el.classList.remove("is-scrolled");
+      if (y !== last) { var d = y > last ? 1 : -1; if (d !== dir) { dir = d; turn = last; } }
       if (!root.classList.contains("menu-open")) {
-        if (y > 520 && y > last + 4) el.classList.add("is-hidden");
-        else if (y < last - 4 || y <= 520) el.classList.remove("is-hidden");
+        if (y <= 520) el.classList.remove("is-hidden");
+        else if (dir > 0 && y - turn > 12) el.classList.add("is-hidden");
+        // Needs a deliberate move back up, and ignores the bounce at the very end of the page.
+        else if (dir < 0 && turn - y > 36 && y < max - 8) el.classList.remove("is-hidden");
       }
       last = y; ticking = false;
     }
@@ -115,31 +127,32 @@
 
   /* ---- FAQ accordion with animated height ---- */
   function faqs() {
+    var ease = "cubic-bezier(0.22,1,0.36,1)";
     $$(".faq-list").forEach(function (list) {
       var all = $$("details.faq", list);
       all.forEach(function (d) {
-        var sum = $("summary", d), body = $(".faq__body", d), anim = null;
-        function close() {
-          if (!d.open) return;
-          if (reduce) { d.open = false; return; }
-          d.classList.add("is-closing");
-          if (anim) anim.cancel();
-          anim = body.animate({ height: [body.offsetHeight + "px", "0px"], opacity: [1, 0] }, { duration: 420, easing: "cubic-bezier(0.22,1,0.36,1)" });
-          anim.onfinish = function () { d.open = false; d.classList.remove("is-closing"); anim = null; };
+        var sum = $("summary", d), body = $(".faq__body", d), anim = null, want = d.open;
+        // Always animates from wherever the panel is right now, so a click mid-animation simply turns it around.
+        function set(to) {
+          want = to;
+          var was = d.open, from = was ? body.getBoundingClientRect().height : 0, o = was ? parseFloat(getComputedStyle(body).opacity) : 0;
+          if (anim) { anim.onfinish = null; anim.cancel(); anim = null; }
+          if (to) d.open = true;
+          d.classList.toggle("is-closing", !to);
+          if (plain || !body.animate) { d.open = to; d.classList.remove("is-closing"); return; }
+          if (!to && !was) { d.classList.remove("is-closing"); return; }
+          anim = body.animate({ height: [from + "px", (to ? body.scrollHeight : 0) + "px"], opacity: [o, to ? 1 : 0] }, { duration: to ? 520 : 420, easing: ease });
+          anim.onfinish = function () { anim = null; if (!to) { d.open = false; d.classList.remove("is-closing"); } };
         }
-        function open() {
-          d.open = true;
-          if (reduce) return;
-          if (anim) anim.cancel();
-          anim = body.animate({ height: ["0px", body.scrollHeight + "px"], opacity: [0, 1] }, { duration: 520, easing: "cubic-bezier(0.22,1,0.36,1)" });
-          anim.onfinish = function () { anim = null; };
-        }
-        d._close = close;
+        d._faq = { set: set, wants: function () { return want; } };
         sum.addEventListener("click", function (e) {
           e.preventDefault();
-          if (d.open && !d.classList.contains("is-closing")) close();
-          else { all.forEach(function (o) { if (o !== d && o._close) o._close(); }); open(); }
+          var to = !want;
+          if (to) all.forEach(function (o) { if (o !== d && o._faq.wants()) o._faq.set(false); });
+          set(to);
         });
+        // Opened by the browser itself (find in page, a link to the answer): keep our state in step.
+        d.addEventListener("toggle", function () { if (!anim) want = d.open; });
       });
     });
   }
@@ -147,32 +160,30 @@
   /* ---- Scroll-linked details: parallax, the closing panel and the footer wordmark ---- */
   function scrollFx() {
     if (reduce) return;
-    var par = $$("[data-parallax]").map(function (el) { return { el: el, f: parseFloat(el.getAttribute("data-parallax")) || 0.06 }; });
+    var par = $$("[data-parallax]").map(function (el) { return { el: el, f: parseFloat(el.getAttribute("data-parallax")) || 0.06, off: 0 }; });
     var drift = $$("[data-parallax-scroll]").map(function (el) { return { el: el, f: parseFloat(el.getAttribute("data-parallax-scroll")) || 0 }; });
     var cta = $(".cta__panel"), mark = $(".wordmark .lockup"), bar = $(".progress"), art = $("[data-progress]");
-    var ticking = false;
+    var ticking = false, vh = win.innerHeight, vw = win.innerWidth;
     function update() {
-      var vh = win.innerHeight;
       par.forEach(function (p) {
-        var r = p.el.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) return;
-        var off = (r.top + r.height / 2 - vh / 2) * p.f;
-        p.el.style.translate = "0 " + off.toFixed(1) + "px";
+        var r = p.el.getBoundingClientRect(), top = r.top - p.off; // where the image sits before its own offset
+        if (top + r.height < -200 || top > vh + 200) return;
+        p.off = (top + r.height / 2 - vh / 2) * p.f;
+        p.el.style.translate = "0 " + p.off.toFixed(1) + "px";
       });
       if (drift.length && win.scrollY < vh * 2) {
-        drift.forEach(function (p) { p.el.style.translate = "0 " + (-win.scrollY * p.f).toFixed(1) + "px"; });
+        drift.forEach(function (p) { p.el.style.translate = "0 " + (-Math.max(0, win.scrollY) * p.f).toFixed(1) + "px"; });
       }
       if (cta) {
-        var r = cta.getBoundingClientRect();
-        if (r.top < vh + 100 && r.bottom > -100) {
-          var p = clamp((vh - r.top) / (vh * 0.55), 0, 1);
-          cta.style.scale = (0.9 + 0.1 * p).toFixed(4);
-        }
+        // The panel grows from its bottom edge, so that edge gives its true position at any scale.
+        var cb = cta.getBoundingClientRect().bottom, ct = cb - cta.offsetHeight;
+        if (ct < vh + 100 && cb > -100) cta.style.scale = (0.9 + 0.1 * clamp((vh - ct) / (vh * 0.55), 0, 1)).toFixed(4);
       }
       if (mark) {
-        var w = mark.parentNode.getBoundingClientRect();
-        if (w.top < vh + 100) {
-          var q = clamp((vh - w.top) / (w.height * 0.85), 0, 1);
+        var w = mark.parentNode.getBoundingClientRect(), range = Math.max(w.height * 0.85, 150);
+        if (w.top < vh + range) {
+          // Finishes as the footer comes to rest; on a phone it starts early so it never snaps.
+          var q = clamp((vh - w.top + range - w.height * 0.85) / range, 0, 1);
           mark.style.translate = "0 " + ((1 - q) * 55).toFixed(2) + "%";
         }
       }
@@ -184,7 +195,12 @@
     }
     function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
     win.addEventListener("scroll", req, { passive: true });
-    win.addEventListener("resize", req, { passive: true });
+    win.addEventListener("resize", function () {
+      // A phone's address bar resizes the window mid-scroll; only a real change of size should move things.
+      if (!coarse || win.innerWidth !== vw || Math.abs(win.innerHeight - vh) > 160) { vh = win.innerHeight; vw = win.innerWidth; }
+      req();
+    }, { passive: true });
+    win.addEventListener("load", req);
     update();
 
     if (cta && fine) {
@@ -209,13 +225,17 @@
       el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%)";
       raf = on || Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5 ? requestAnimationFrame(loop) : null;
     }
+    function enter(t, e) {
+      el.textContent = t.getAttribute("data-cursor") + " →";
+      tx = x = e.clientX; ty = y = e.clientY; on = true; el.classList.add("is-on");
+      if (!raf) raf = requestAnimationFrame(loop);
+    }
     targets.forEach(function (t) {
-      t.addEventListener("pointerenter", function (e) {
-        el.textContent = t.getAttribute("data-cursor") + " →";
-        tx = x = e.clientX; ty = y = e.clientY; on = true; el.classList.add("is-on");
-        if (!raf) raf = requestAnimationFrame(loop);
+      t.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") enter(t, e); });
+      t.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        if (!on) enter(t, e); else { tx = e.clientX; ty = e.clientY; }
       });
-      t.addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; });
       t.addEventListener("pointerleave", function () { on = false; el.classList.remove("is-on"); });
     });
     win.addEventListener("scroll", function () { if (on) { on = false; el.classList.remove("is-on"); } }, { passive: true });
@@ -233,6 +253,7 @@
       cards.forEach(function (c) { c.hidden = slice.indexOf(c) < 0; });
       if (featured) featured.hidden = !(page === 1 && (type === "all" || featured.getAttribute("data-featured") === type));
       if (empty) empty.hidden = list.length > 0;
+      if (!first) cards.forEach(function (c) { c.removeAttribute("data-reveal"); c.classList.remove("is-in"); });
       if (!first && !reduce) slice.forEach(function (c, i) {
         c.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: i * 45, easing: "cubic-bezier(0.22,1,0.36,1)", fill: "backwards" });
       });
@@ -314,6 +335,8 @@
         .catch(function () { btn.classList.remove("is-busy"); status.textContent = "Sorry, that did not send. Please email tomas@standen.io instead."; });
     });
   }
+
+  win.addEventListener("pageshow", function () { var b = $("form[data-contact] .is-busy"); if (b) b.classList.remove("is-busy"); });
 
   function init() { reveals(); nav(); faqs(); scrollFx(); cursor(); insights(); toc(); form(); }
   var started = false;

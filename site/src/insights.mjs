@@ -83,7 +83,7 @@ ${byline(line)}
 ${it.answer && !it.designed ? inShort(it.answer) : ""}
 <div class="wrap section--72">
 <div class="article${hasToc ? "" : " article--solo"}">
-${hasToc ? `<nav class="toc" aria-label="On this page" data-reveal><h2 class="t-label">On this page</h2>${withIds.map((s) => `<a href="#${s.id}">${s.h.replace(/<[^>]+>/g, "")}</a>`).join("")}</nav>` : ""}
+${hasToc ? `<nav class="toc" aria-label="On this page" data-reveal><h2 class="t-label">On this page</h2>${withIds.map((s) => `<a href="#${s.id}"><span>${s.h.replace(/<[^>]+>/g, "")}</span></a>`).join("")}</nav>` : ""}
 <article class="prose" data-progress>
 ${it.takeaways ? `<aside class="takeaways" data-reveal aria-labelledby="takeaways-title"><h2 class="t-label c-cobalt" id="takeaways-title">Key takeaways</h2><ul class="blist t-body">${it.takeaways.map((t) => `<li><span>${esc(t)}</span></li>`).join("")}</ul></aside>` : ""}
 ${opening ? `<p class="t-body-l pretty" data-reveal>${esc(opening)}</p>` : ""}
