@@ -209,7 +209,7 @@ export function contact() {
   const body = `${pageHead({ pill: "Contact", h1: "What could your\nbusiness build next?", lead: p.description })}
 <section class="wrap section--96 section--end" aria-label="Enquiry">
 <div class="contact">
-<form class="form" action="https://formsubmit.co/ajax/${SITE.email}" method="post" data-contact data-success="/contact/thank-you" novalidate data-reveal>
+<form class="form" action="https://formsubmit.co/ajax/${SITE.email}" method="post" data-contact data-endpoint="/api/contact" data-email="${SITE.email}" data-success="/contact/thank-you" novalidate data-reveal>
 <h2 class="t-h2">Start a conversation</h2>
 <div class="form__row">
 ${field("name", "Name", `<input id="f-name" name="name" type="text" autocomplete="name" placeholder="Your name" required aria-describedby="e-name">`, "Please add your name.")}

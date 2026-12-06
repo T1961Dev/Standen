@@ -24,11 +24,13 @@ if (process.argv.includes("--watch")) {
 const redirects = (JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).redirects || []).filter((r) => !(r.has || []).some((h) => h.type === "host"));
 function redirectFor(url) {
   for (const r of redirects) {
-    if (r.has && !r.has.every((h) => h.type === "query" && url.searchParams.get(h.key) === h.value)) continue;
+    // "has" values are full-match patterns, as on Vercel; named groups can be used in the destination.
+    const got = {};
+    if (r.has && !r.has.every((h) => { if (h.type !== "query") return false; const v = url.searchParams.get(h.key); const hit = v == null ? null : v.match(new RegExp("^(?:" + h.value + ")$")); if (hit) Object.assign(got, hit.groups || {}); return !!hit; })) continue;
     const names = [];
     const re = new RegExp("^" + r.source.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/:([a-z]+)\*/gi, (m, n) => { names.push(n); return "(.*)"; }).replace(/:([a-z]+)/gi, (m, n) => { names.push(n); return "([^/]+)"; }) + "$");
     const m = url.pathname.match(re);
-    if (m) return r.destination.replace(/:([a-z]+)\*?/gi, (x, n) => m[names.indexOf(n) + 1] || "");
+    if (m) return r.destination.replace(/:([a-z]+)\*?/gi, (x, n) => (names.includes(n) ? m[names.indexOf(n) + 1] : got[n]) || "");
   }
   return null;
 }

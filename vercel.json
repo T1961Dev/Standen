@@ -6,6 +6,9 @@
   "functions": {
     "api/waitlist.js": {
       "maxDuration": 10
+    },
+    "api/contact.js": {
+      "maxDuration": 15
     }
   },
   "headers": [
@@ -56,6 +59,7 @@
     { "source": "/blog-post.html", "has": [{ "type": "query", "key": "slug", "value": "rapid-delivery-without-cutting-corners" }], "destination": "/blog/rapid-delivery-without-cutting-corners", "permanent": true },
     { "source": "/case-study.html", "destination": "/work", "permanent": true },
     { "source": "/blog-post.html", "destination": "/insights", "permanent": true },
+    { "source": "/guide.html", "has": [{ "type": "query", "key": "slug", "value": "(?<slug>a2a-protocol|agency-proposal-systems|client-reporting-dashboards|before-hiring-ops|scope-first-build|proposal-turnaround|client-portals|reporting-automation|internal-crm|ownership-model|delivery-queues|custom-vs-saas|onboarding-systems|pricing-first-build|workflow-audit|handover-checklist|retainer-tracking|approval-flows|integrations-101|14-day-build|founder-led-delivery|sow-template|kickoff-checklist|report-narrative-template|crm-hygiene|async-status-updates|proposal-pricing-models|bottleneck-map|build-vs-buy-scorecard|client-approval-sla|ga4-client-reporting|scope-creep-prevention|handoff-to-accounts|integration-priority|ops-meeting-audit|timesheet-to-margin|software-rfp-light|agent-ready-ops|saas-mvp-architecture|stripe-billing-saas|auth-for-saas-mvps|postgres-vs-managed-db|saas-deployment-checklist|monolith-first-mvp|rbac-for-saas|api-design-saas-mvp|technical-debt-mvp|saas-onboarding-metrics|multi-tenant-saas-basics|custom-admin-dashboards|saas-discovery-questions|internal-tools-roi)" }], "destination": "/guides/:slug", "permanent": true },
     { "source": "/guide.html", "destination": "/insights", "permanent": true },
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/work.html", "destination": "/work", "permanent": true },
@@ -67,6 +71,10 @@
     { "source": "/contact.html", "destination": "/contact", "permanent": true },
     { "source": "/contact-thank-you.html", "destination": "/contact/thank-you", "permanent": true },
     { "source": "/contact-thank-you", "destination": "/contact/thank-you", "permanent": true },
+    { "source": "/case-studies/index.html", "destination": "/work", "permanent": true },
+    { "source": "/blog/index.html", "destination": "/insights", "permanent": true },
+    { "source": "/guides/index.html", "destination": "/insights", "permanent": true },
+    { "source": "/compare/index.html", "destination": "/insights", "permanent": true },
     { "source": "/case-studies/:slug.html", "destination": "/case-studies/:slug", "permanent": true },
     { "source": "/blog/:slug.html", "destination": "/blog/:slug", "permanent": true },
     { "source": "/guides/:slug.html", "destination": "/guides/:slug", "permanent": true },
@@ -78,7 +86,6 @@
     { "source": "/resources.html", "destination": "/insights", "permanent": true },
     { "source": "/resources", "destination": "/insights", "permanent": true },
     { "source": "/compare", "destination": "/insights", "permanent": true },
-    { "source": "/compare/index.html", "destination": "/insights", "permanent": true },
     { "source": "/custom-build-vs-off-the-shelf.html", "destination": "/compare/custom-build-vs-off-the-shelf", "permanent": true },
     { "source": "/custom-build-vs-off-the-shelf", "destination": "/compare/custom-build-vs-off-the-shelf", "permanent": true },
     { "source": "/case-studies.html", "destination": "/work", "permanent": true },

@@ -321,6 +321,7 @@
     var f = $("form[data-contact]"); if (!f) return;
     var status = $(".form__status", f), btn = $("button[type=submit]", f);
     var live = /(^|\.)standen\.io$/.test(location.hostname);
+    var mail = f.getAttribute("data-email");
     function check(field) {
       var input = $("input,textarea", field), v = input.value.trim(), ok = true;
       if (input.required && !v) ok = false;
@@ -333,19 +334,64 @@
       input.addEventListener("blur", function () { if (input.value) check(field); });
       input.addEventListener("input", function () { if (field.classList.contains("is-invalid")) check(field); });
     });
+    // POST JSON with a hard time limit, so a silent server can never leave the button spinning.
+    function post(url, body, ms) {
+      var ctl = win.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+      var stop = function () { clearTimeout(timer); };
+      var req = fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().then(function (j) { return j; }, function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j || {} }; }); });
+      var limit = new Promise(function (_, no) { setTimeout(function () { no(new Error("timeout")); }, ms + 500); });
+      return Promise.race([req, limit]).then(function (x) { stop(); return x; }, function (err) { stop(); throw err; });
+    }
+    function fail(data) {
+      btn.classList.remove("is-busy");
+      // Last resort: hand the visitor their own message in a ready-to-send email.
+      var lines = [data.message, "", data.name + (data.company ? ", " + data.company : ""), data.email];
+      var link = doc.createElement("a");
+      link.className = "link link--on";
+      link.href = "mailto:" + mail + "?subject=" + encodeURIComponent("Enquiry from " + data.name) + "&body=" + encodeURIComponent(lines.join("\n"));
+      link.textContent = "send it as an email instead";
+      status.textContent = "";
+      status.appendChild(doc.createTextNode("Sorry, that did not send. Your message is still here: try again, or "));
+      status.appendChild(link);
+      status.appendChild(doc.createTextNode("."));
+    }
+    var sending = false;
     f.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (sending) return;
       var ok = $$(".field", f).map(check).every(Boolean);
       if (!ok) { var bad = $(".is-invalid input, .is-invalid textarea", f); if (bad) bad.focus(); return; }
       if (f.elements._honey && f.elements._honey.value) return;
-      var data = { name: f.elements.name.value.trim(), email: f.elements.email.value.trim(), company: f.elements.company.value.trim(), message: f.elements.message.value.trim(), _subject: "New enquiry from standen.io", _template: "table", _captcha: "false" };
+      var data = { name: f.elements.name.value.trim(), email: f.elements.email.value.trim(), company: f.elements.company.value.trim(), message: f.elements.message.value.trim() };
       var done = function () { location.href = f.getAttribute("data-success"); };
-      btn.classList.add("is-busy"); status.textContent = "";
+      var end = function () { sending = false; };
+      sending = true; btn.classList.add("is-busy"); status.textContent = "";
       // Outside the live domain (local preview) nothing is sent: the form only shows the confirmation page.
-      if (!live) { setTimeout(done, 500); return; }
-      fetch(f.getAttribute("action"), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) })
-        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); done(); })
-        .catch(function () { btn.classList.remove("is-busy"); status.textContent = "Sorry, that did not send. Please email tomas@standen.io instead."; });
+      if (!live) { setTimeout(function () { end(); done(); }, 500); return; }
+      // 1. Our own endpoint. 2. If it is down or not set up, the hosted form service. 3. Otherwise a ready-made email.
+      post(f.getAttribute("data-endpoint"), { name: data.name, email: data.email, company: data.company, message: data.message, source_path: location.pathname }, 10000)
+        .then(function (r) {
+          if (r.ok && r.body.ok === true) return true;
+          if (r.status === 400 && r.body.errors) {
+            // The server disagreed with a field: show it where the visitor can fix it.
+            Object.keys(r.body.errors).forEach(function (k) { var input = f.elements[k]; var field = input && input.closest ? input.closest(".field") : null; if (field) { field.classList.add("is-invalid"); input.setAttribute("aria-invalid", "true"); } });
+            var first = $(".is-invalid input, .is-invalid textarea", f); if (first) first.focus();
+            return "invalid";
+          }
+          throw new Error(String(r.status));
+        })
+        .catch(function () {
+          return post(f.getAttribute("action"), { name: data.name, email: data.email, company: data.company, message: data.message, _replyto: data.email, _subject: "New enquiry from standen.io", _template: "table", _captcha: "false" }, 8000)
+            .then(function (r) { return r.ok && String(r.body.success) === "true"; }, function () { return false; });
+        })
+        .then(function (sent) {
+          end();
+          if (sent === true) done();
+          else if (sent === "invalid") btn.classList.remove("is-busy");
+          else fail(data);
+        });
     });
   }
 
