@@ -2,11 +2,9 @@
   "name": "standen-site",
   "private": true,
   "scripts": {
-    "dev": "node dev-server.js",
-    "build": "npm run build:pages && npm run vercel:output && npm run audit",
-    "build:pages": "node scripts/remove-em-dashes.mjs && node scripts/generate-case-studies.mjs && node scripts/generate-sitemap.mjs",
-    "vercel:output": "node scripts/prepare-vercel-output.mjs",
-    "audit": "node scripts/audit-site.mjs"
+    "dev": "node site/serve.mjs --watch",
+    "build": "node site/build.mjs",
+    "preview": "node site/serve.mjs"
   },
   "dependencies": {
     "resend": "^6.17.2"
