@@ -27,7 +27,7 @@ const pain = [
 const deliverables = ["A map of up to three agreed workflows", "Evidence-backed annual opportunity calculations", "Cash savings and usable capacity shown separately", "Feasibility, dependencies and implementation risks", "A prioritised, costed roadmap with estimated payback", "A walkthrough with your decision-maker"];
 export function profitSprint() {
   const p = {
-    path: "/profit-sprint",
+    path: "/sprint",
     title: "£10K Profit Sprint for B2B Agencies | Standen",
     description: "Identify £10,000+ in potential annual agency operational opportunities in 14 days, or get your £1,000 assessment fee back. Book a free fit call.",
     noindex: true, // Direct-link pilot. Remove after claims and publication review.
