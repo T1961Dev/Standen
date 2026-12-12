@@ -79,7 +79,7 @@ export const ld = {
 
 /* ---------- Document ---------- */
 export function page(p) {
-  const { path, title, description, body, schema = [], noindex = false, og = "/assets/og/default.png", ogType = "website", current = "", cta: withCta = true, head = "", version = "", core = false, funnel = false } = p;
+  const { path, title, description, body, schema = [], noindex = false, og = "/assets/og/default.png", ogType = "website", current = "", cta: withCta = true, head = "", version = "", core = false, navAction = null } = p;
   const canonical = abs(path);
   const graph = [ld.org(), ld.person(), ld.website(), ...schema];
   const v = version ? `?v=${version}` : "";
@@ -122,30 +122,31 @@ ${head}<script src="/assets/js/site.js${v}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-${funnel ? funnelNav() : nav(current)}
+${nav(current, navAction)}
 <main id="main">
 ${body}
 </main>
 ${withCta ? cta() : ""}
-${funnel ? funnelFooter() : footer()}
+${footer()}
 </body>
 </html>
 `;
 }
 
-function nav(current) {
+function nav(current, action = null) {
+  const [label, href] = action || ["Discuss your project", "/contact"];
   const links = NAV.map(([label, href]) => `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   return `<header class="nav">
 <div class="nav__in">
 ${lockup("", "/")}
 <nav class="nav__links" aria-label="Primary">${links}</nav>
-${btn("ink", "Discuss your project", "/contact", "", "nav__cta")}
+${btn("ink", label, href, "", "nav__cta")}
 <button class="nav__burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
 </div>
 </header>
 <div class="menu" id="menu">
 <nav class="menu__links" aria-label="Mobile">${NAV.map(([label, href]) => `<a href="${href}"><span>${label}</span><span aria-hidden="true">→</span></a>`).join("")}</nav>
-<div class="menu__bottom">${btn("primary", "Discuss your project", "/contact")}<p>Prefer email?<a href="mailto:${SITE.email}">${SITE.email}</a></p></div>
+<div class="menu__bottom">${btn("primary", label, href)}<p>Prefer email?<a href="mailto:${SITE.email}">${SITE.email}</a></p></div>
 </div>`;
 }
 
@@ -183,12 +184,4 @@ ${col("Legal", [["Privacy", "/privacy"], ["Terms", "/terms"]], " footer__col--le
 </div>
 <div class="wrap"><div class="wordmark" aria-hidden="true">${lockup()}</div></div>
 </footer>`;
-}
-
-/* Dedicated campaign shell. Standard site navigation and footer are unchanged. */
-function funnelNav() {
-  return `<header class="nav sprint-nav"><div class="nav__in">${lockup("", "/")}${btn("primary", "Book a free fit call", "#book")}</div></header>`;
-}
-function funnelFooter() {
-  return `<footer class="sprint-footer"><div class="wrap sprint-footer__in"><div>${lockup("", "/")}<p class="t-small c-muted">Independent product engineering.</p></div><div class="sprint-footer__links"><a href="/work">Our work</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${SITE.email}">${SITE.email}</a></div><p class="t-small c-muted">© 2026 Standen Ltd</p></div></footer>`;
 }
