@@ -9,6 +9,7 @@ import { fileURLToPath } from "url";
 import { SITE, SERVICES, CASES } from "./src/data.mjs";
 import { page } from "./src/layout.mjs";
 import * as P from "./src/pages.mjs";
+import { profitSprint } from "./src/profit-sprint.mjs";
 import { loadInsights, insightsHub, article, comparison } from "./src/insights.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -63,7 +64,7 @@ const pages = [
   P.home(), P.work(), P.whatWeBuild(), ...SERVICES.map(P.service), P.approach(), P.about(), P.contact(),
   ...CASES.map(P.caseStudy), insightsHub(insights),
   ...insights.map((it) => (it.designed && it.type === "comparison" ? comparison(it, insights) : article(it, insights))),
-  P.faqs(), P.legal("privacy"), P.legal("terms"), P.notFound(), P.thankYou(),
+  profitSprint(), P.faqs(), P.legal("privacy"), P.legal("terms"), P.notFound(), P.thankYou(),
 ];
 const seen = new Set();
 for (const p of pages) {
