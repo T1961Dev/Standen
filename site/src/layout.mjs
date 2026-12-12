@@ -79,7 +79,7 @@ export const ld = {
 
 /* ---------- Document ---------- */
 export function page(p) {
-  const { path, title, description, body, schema = [], noindex = false, og = "/assets/og/default.png", ogType = "website", current = "", cta: withCta = true, head = "", version = "", core = false } = p;
+  const { path, title, description, body, schema = [], noindex = false, og = "/assets/og/default.png", ogType = "website", current = "", cta: withCta = true, head = "", version = "", core = false, funnel = false } = p;
   const canonical = abs(path);
   const graph = [ld.org(), ld.person(), ld.website(), ...schema];
   const v = version ? `?v=${version}` : "";
@@ -122,12 +122,12 @@ ${head}<script src="/assets/js/site.js${v}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-${nav(current)}
+${funnel ? funnelNav() : nav(current)}
 <main id="main">
 ${body}
 </main>
 ${withCta ? cta() : ""}
-${footer()}
+${funnel ? funnelFooter() : footer()}
 </body>
 </html>
 `;
@@ -183,4 +183,12 @@ ${col("Legal", [["Privacy", "/privacy"], ["Terms", "/terms"]], " footer__col--le
 </div>
 <div class="wrap"><div class="wordmark" aria-hidden="true">${lockup()}</div></div>
 </footer>`;
+}
+
+/* Dedicated campaign shell. Standard site navigation and footer are unchanged. */
+function funnelNav() {
+  return `<header class="nav sprint-nav"><div class="nav__in">${lockup("", "/")}${btn("primary", "Book a free fit call", "#book")}</div></header>`;
+}
+function funnelFooter() {
+  return `<footer class="sprint-footer"><div class="wrap sprint-footer__in"><div>${lockup("", "/")}<p class="t-small c-muted">Independent product engineering.</p></div><div class="sprint-footer__links"><a href="/work">Our work</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${SITE.email}">${SITE.email}</a></div><p class="t-small c-muted">© 2026 Standen Ltd</p></div></footer>`;
 }
