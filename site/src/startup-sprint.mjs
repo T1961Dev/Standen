@@ -301,7 +301,7 @@ ${story(scrapr, "Built and sold", "Sales leads found without the manual research
 ${story(shelf, "Web, iOS and Android", "Five stock jobs, handled in one app.", "Growing businesses held stock in several places, with no single way to keep track of it.", ["Scan, receive, move, track and audit stock in one app", "Works across every location"])}
 </div>
 <figure class="quote-panel" data-reveal="scale"><blockquote class="t-title balance">${esc(oh.quote.long)}</blockquote><figcaption>${person(oh.quote)}</figcaption></figure>
-${bigCall("These were full product builds. They aren’t audit results.")}
+${bigCall()}
 </section>
 
 <section class="wrap section stack" id="calculation" aria-labelledby="calc-title">
