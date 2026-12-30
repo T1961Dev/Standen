@@ -19,8 +19,8 @@ const gets = [
   ["One of them working", "A small version of the best one, ready for your team to try on the final call."],
 ];
 
-// The audit leads, the client results support it.
-const headline = `We’ll audit your backlog, price up to 3 stuck features and get the best one working in 14 days, <span class="c-muted">so you go from “it’s on the roadmap” to</span> <span class="u nb">“here, try it.”</span>`;
+// The audit leads and the guarantee closes it.
+const headline = `We’ll audit your backlog, find $15,000 of engineering cost you can avoid and get your best feature working in <span class="nb">14 days,</span> <span class="c-muted">or you get</span> <span class="u nb">your money back.</span>`;
 
 // The step pictures. The markup is a complete frame, so it reads without JavaScript or motion; the script below keeps every one moving.
 const chip = (t, on = false) => `<b class="chip${on ? " on" : ""}">${esc(t)}</b>`;
@@ -29,7 +29,7 @@ const art = {
   audit: `<div class="win belt"><ul>${[["Dark mode", "Drop it"], ["Usage reports", "Price it"], ["Bulk import", "Build first"], ["Approval flow", ""], ["Team roles", ""], ["Saved filters", ""], ["CSV export", ""]].map(([n, c], i) => `<li style="transform:translateY(${i * 60 - 30}px)"><span class="n">${n}</span>${chip(c, c === "Build first")}</li>`).join("")}</ul><span class="lens"></span></div>`,
   build: `<div class="win made"><div class="code"><div class="code__in">${[48, 72, 56, 66, 40, 60, 82, 44, 70, 90, 52, 76, 38, 64, 84].map((w, i) => `<i style="width:${w}%;margin-left:${[0, 8, 16, 16, 8, 16, 24, 8, 0, 8][i % 10]}%"${i % 3 === 1 ? ' class="b"' : ""}></i>`).join("")}</div></div><div class="ui"><p class="n">Usage reports</p><div class="tabs">${["Day", "Week", "Month"].map((t, i) => `<span${i === 1 ? ' class="on"' : ""}>${t}</span>`).join("")}</div><div class="cols">${[45, 62, 38, 74, 56, 88, 70, 96].map((h) => `<i style="transform:scaleY(${h / 100})"></i>`).join("")}</div></div><svg class="cur" viewBox="0 0 24 24" width="24" height="24"><path d="M4 2l15 11.5-6.6 1.1L9 21z" fill="#1f1f1f" stroke="#fff" stroke-width="1.6"/></svg></div>`,
   cost: `<div class="deck">${[["Bulk import", [1500, 3500, 1500, 1000], "$7,500", "Build first"], ["Usage reports", [2000, 4000, 1800, 1200], "$9,000", "Build next"]].map(([n, v, total, c], k) => `<div class="win plan" style="transform:translateX(${k * 108}%)"><div class="plan__top"><span class="n">${n}</span>${chip(c, !k)}</div>${["Design", "Build", "Testing", "Launch"].map((t, i) => `<div class="item"><span>${t}</span><span class="track"><i style="transform:scaleX(${v[i] / 5400})"></i></span><span class="amt">$${v[i].toLocaleString("en-US")}</span></div>`).join("")}<div class="sum"><span>Total to build</span><strong>${total}</strong></div></div>`).join("")}</div>`,
-  decide: `<div class="fork"><span class="hub">Final call</span><div class="wires"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${wires.map((d) => `<path d="${d}"/>`).join("")}</svg></div><div class="ends">${[["Finish it with us", "Fixed quote agreed"], ["Use your own team", "Plans handed over"], ["Not worth building", "$1,500 refunded"]].map(([n, d], i) => `<div class="win end${i ? "" : " on"}"><span class="n">${n}</span><small>${d}</small></div>`).join("")}</div></div>`,
+  decide: `<div class="fork"><span class="hub">Final call</span><div class="wires"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${wires.map((d) => `<path d="${d}"/>`).join("")}</svg></div><div class="ends">${[["Finish it with us", "Fixed quote agreed"], ["Use your own team", "Plans handed over"], ["Drop it", "Engineer time saved"]].map(([n, d], i) => `<div class="win end${i ? "" : " on"}"><span class="n">${n}</span><small>${d}</small></div>`).join("")}</div></div>`,
 };
 const steps = [
   {
@@ -43,20 +43,39 @@ const steps = [
     notes: [["You can use it", "It’s software your team can click through, so you’re judging the real thing."], ["Your live product is safe", "Nothing touches it until you’ve reviewed the work."]],
   },
   {
-    t: "You see what each one costs", d: "Every feature on your list gets a plan and a price, so you can decide with real numbers in front of you.",
+    t: "You see what each one costs", d: "Every feature on your list gets a plan and a fixed price, set against what it would cost your own team to build.",
     label: "Your costed plan", art: "cost",
     notes: [["Build and running costs", "You see what it takes to finish each feature and to keep it running."], ["A straight answer", "If something isn’t worth building, the plan says so."]],
   },
   {
     t: "You decide on the final call", d: "Try the working version, look at the prices and choose what happens next.",
     label: "Your three options", art: "decide",
-    notes: [["No pressure to carry on", "Your team can build from the plans without us."], ["The refund is your call", "You tell us on the final call, and we send the money back."]],
+    notes: [["No pressure to carry on", "Your team can build from the plans without us."], ["We check the guarantee together", "We go through the sums and the working version. If we’ve missed either, we refund you."]],
   },
 ];
 
+// How the guarantee is worked out. The example is invented and labelled as such; every figure in it has to add up.
+// $95 an hour: $65.38 median wage (BLS, 2025) divided by 0.686, the wage share of compensation for professional workers (BLS, September 2026).
+const calc = [
+  ["We start with your team’s hours.", "Your team estimates how long each feature would take, and we write it down before any work starts."],
+  ["We use what an engineer costs you.", "That’s salary and benefits, turned into an hourly figure. We use your real one."],
+  ["We count the work you can avoid.", "A feature you should drop counts in full. For the rest, we count the gap between your cost and our fixed price."],
+  ["We take off what you’d still spend.", "Your team’s time on reviews and handover comes off. Hoped-for revenue doesn’t count, and nothing counts twice."],
+];
+const example = [
+  ["Slack updates", "$9,500. The audit shows it isn’t worth building, so your team keeps the 100 hours it would have taken."],
+  ["Usage reports", "$4,300. Your team would need 140 hours, which is $13,300. Our fixed price is $9,000."],
+  ["Bulk import", "$3,900. Your team would need 120 hours, which is $11,400. Our fixed price is $7,500."],
+  ["Your team’s time", "Minus $1,425. That’s 15 hours to review our work and take it over."],
+];
+const src = (label, url) => `<a class="link" href="${url}" target="_blank" rel="noopener">${label}</a>`;
+
 const faqs = [
   ["What will I have after two weeks?", "An audit of up to three features, with a costed plan for each and a small working version of the best one that your team can try. It shows you whether the idea is worth finishing. It isn’t a finished feature for all your customers."],
-  ["What exactly is guaranteed?", "If nothing turns out to be worth building, you get the full $1,500 back. You decide that, and you tell us on the final call. You’d keep the plans, and the working version would stay with us. We agree the full terms before you pay."],
+  ["What exactly is guaranteed?", "Two things. The audit finds at least $15,000 of engineering cost you can avoid, and the working version of your best feature does what we agreed in writing within 14 days of kickoff. If we miss either one, you get the full $1,500 back. You’d keep the plans, and the working version would stay with us. We agree the method and full terms before you pay."],
+  ["How do you calculate the $15,000?", "We take the hours your team would spend on each feature and multiply them by what an engineer costs you. If the audit shows you should drop a feature, its whole cost counts. If it’s worth building, we count the gap between your cost and our fixed price. Then we take off the time your team would still spend on it."],
+  ["Is that $15,000 in cash?", "No. It’s what we find on paper. If your engineers are on salary, you’ll still pay them, and they’ll have those hours for other work. We don’t count extra revenue, because nobody can promise that."],
+  ["Who decides whether a feature should be dropped?", "We agree the test with you before you pay, such as how many customers need to have asked for it. A feature only counts as dropped if it fails that test. You can still build it if you want to."],
   ["How do you decide what’s worth building?", "We look at who’s asking for it, what it would change for them, and what it costs to build and run. You see the reasoning for each feature, and the decision is yours."],
   ["What do you need from us?", "Up to three features you want looked at, the access you’re happy to give, and one person who knows the product for a few hours."],
   ["We already have developers. Does this still work?", "Yes. We can work in your stack, follow how your team already does things and hand over at the end. Your team can also take the plans and build from them."],
@@ -201,7 +220,7 @@ export function startupSprint() {
   const p = {
     path: "/startup-sprint",
     title: "Startup Backlog Audit | Standen",
-    description: "A two-week audit of your backlog: up to three stuck features priced, and the best one working in 14 days. $1,500, refunded if nothing is worth building.",
+    description: "A two-week audit of your backlog: up to three stuck features priced, and the best one working in 14 days. $1,500, refunded if we can’t find $15,000 of engineering cost you can avoid.",
     lang: "en-US",
     noindex: true,
     cta: false,
@@ -221,9 +240,9 @@ export function startupSprint() {
 <p class="t-small c-muted">OhMyPod launched in 21 days. FX Quant built in 12. Scrapr built and sold.</p>
 ${pill("For startup founders", "")}
 <h1 class="t-h1 balance" id="hero-title">${headline}</h1>
-<p class="t-body-l c-muted lead pretty">A two-week audit alongside your team. You’ll know what’s worth building, what it costs and what to drop, and you’ll have the best feature to try. <strong style="color:var(--ink);font-weight:600">$1,500, fixed.</strong></p>
-<div class="actions">${call()}</div>
-<p class="t-body">P.S. If nothing turns out to be worth building, you get your money back.</p>
+<p class="t-body-l c-muted lead pretty">A two-week audit of up to three stuck features, alongside your team. You’ll know what to build, what to drop and what it costs. <strong style="color:var(--ink);font-weight:600">$1,500 upfront, refunded in full if we miss.</strong></p>
+<div class="actions">${call()}${btn("secondary", "See how we calculate it", "#calculation")}</div>
+<p class="t-small c-muted">The $15,000 is what we find on paper, by a method we agree before you pay.</p>
 </section>
 
 <section class="wrap" aria-label="Products we’ve built">
@@ -233,7 +252,7 @@ ${pill("For startup founders", "")}
 <section class="wrap section stack" id="what-you-get" aria-labelledby="gets-title">
 ${head("gets-title", "What you get", "Know what to build, with the best one already working.")}
 <div class="grid-3 ss-gets" data-stagger>${gets.map(([t, d]) => `<article class="card card--step card--step-s" data-reveal><span class="mark">${MARK}</span><div><h3 class="t-h3">${esc(t)}</h3><p class="t-body c-muted">${esc(d)}</p></div></article>`).join("")}</div>
-${bigCall("$1,500, fixed. If nothing turns out to be worth building, you get your money back.")}
+${bigCall("$1,500 upfront. If we miss the $15,000 or the working version, you get it all back.")}
 </section>
 
 <section class="wrap section stack" id="how-it-works" aria-labelledby="method-title">
@@ -241,6 +260,20 @@ ${head("method-title", "How it works", "How the two‑week audit works.")}
 <ol class="ss-steps">${steps.map((s, i) => `<li><span class="ss-n t-label" aria-hidden="true">${num(i)}</span><div><h3 class="t-h2">${esc(s.t)}</h3><p class="t-body-l c-muted pretty">${esc(s.d)}</p>
 <div class="ss-art"><div class="ss-art__bar"><span class="t-label">${esc(s.label)} <span class="c-muted">(example)</span></span><button class="ss-play" type="button" aria-label="Pause animation"><span>Pause</span></button></div><div class="ss-art__in"><div class="scene" data-scene="${s.art}" role="img" aria-label="Example: ${esc(s.label.toLowerCase())}">${art[s.art]}</div><ul class="ss-notes">${s.notes.map(([a, b]) => `<li><span class="bullet"></span><p class="t-body c-muted"><strong class="c-ink" style="color:var(--ink)">${esc(a)}</strong>${esc(b)}</p></li>`).join("")}</ul></div></div></div></li>`).join("")}</ol>
 ${bigCall()}
+</section>
+
+<section class="wrap section stack" id="calculation" aria-labelledby="calc-title">
+${head("calc-title", "How we calculate it", "Where the $15,000 comes from.", "We agree the method and your team’s hourly cost before you pay.")}
+<ol class="grid-2" data-stagger>${calc.map(([t, d], i) => `<li class="card card--step card--step-s" data-reveal><span class="t-title c-cobalt" aria-hidden="true">${num(i)}</span><div><h3 class="t-h3">${esc(t)}</h3><p class="t-body c-muted">${esc(d)}</p></div></li>`).join("")}</ol>
+<p class="t-h2 statement balance" data-reveal><strong>158 hours × $95 an hour = $15,010.</strong> That’s about four weeks of one engineer’s time, across up to three features.</p>
+<div class="panel panel--split" data-reveal>
+<div class="split__head">${pill("Invented example", "")}<h3 class="t-title">$16,275 avoided</h3><p class="t-body-l">For a made-up startup whose engineers cost $95 an hour.</p><p class="t-small c-muted">This shows how the sum works. It isn’t a client result or a forecast.</p></div>
+<div>
+${terms(example)}
+<p class="t-small c-muted" style="margin-top:20px">We estimated $95 from US government figures: the ${src("median software developer wage", "https://www.onetonline.org/link/localwages/15-1252.00")} of about $65 an hour, plus ${src("typical benefits", "https://www.bls.gov/news.release/archives/ecec_12162026.htm")}. Your numbers will be different. If they come to less than $15,000, you get your $1,500 back.</p>
+</div>
+</div>
+${bigCall("If we don’t think there’s $15,000 to find, we’ll tell you on the call, before you pay anything.")}
 </section>
 
 <section class="wrap section stack ss-cases" id="results" aria-labelledby="work-title">
@@ -256,18 +289,22 @@ ${bigCall("These were full product builds. The audit is a smaller way to start."
 </section>
 
 <section class="wrap section stack" aria-labelledby="offer-title">
-${head("offer-title", "The offer", "Worth building, or your money back.")}
+${head("offer-title", "Price and guarantee", "$15,000 found and one feature working, or your money back.")}
 <div class="grid-2" data-stagger>
+<article class="option" data-reveal>
+<div class="option__top"><span class="t-label c-cobalt">The Startup Backlog Audit</span><h3 class="t-h2">$1,500</h3><p class="t-body c-muted">One payment, upfront, after the fit call.</p></div>
+${terms([["Covers", "Up to three features from your backlog"], ["Includes", "A costed plan for each, and the best one working"], ["Delivered", "Within 14 days of kickoff, alongside your team"]])}
+${call("ink")}
+</article>
 <article class="option option--ink" data-reveal>
-<div class="option__top"><span class="t-label c-on-ink">The Startup Backlog Audit</span><h3 class="t-h2">$1,500</h3><p class="t-body c-muted">If nothing turns out to be worth building, you get all of it back.</p></div>
-${terms([["You get", "An audit of up to three features, a costed plan for each and the best one working"], ["It takes", "Two weeks, alongside your team"], ["You keep", "The plans, either way"]])}
+<div class="option__top"><span class="t-label c-on-ink">The guarantee</span><h3 class="t-h2">Both, or a full refund.</h3><p class="t-body c-muted">If we miss either one, you get all $1,500 back, and you keep the plans.</p></div>
+${terms([["The savings", "At least $15,000 of engineering cost you can avoid, worked out by the method we agreed"], ["The feature", "A small working version that does what we agreed in writing, within 14 days"], ["To be clear", "The $15,000 is what we find on paper. We don’t promise you’ll bank it"]])}
 ${call("light")}
 </article>
-<article class="option" id="fixed-quote" data-reveal>
-<div class="option__top"><span class="t-label c-cobalt">Already know what you want?</span><h3 class="t-h2">From $7,500</h3><p class="t-body c-muted">If one feature clearly needs building, skip the audit and get a quote.</p></div>
-${terms([["You get", "The finished feature, for a fixed price agreed first"], ["You pay", "Half at the start and half once you’ve accepted it"], ["Worth knowing", "The refund belongs to the audit, so it doesn’t cover a build"]])}
-${call("ink", "Get a quote")}
-</article>
+</div>
+<div class="panel panel--split" id="fixed-quote" data-reveal>
+<div class="split__head">${pill("Already know what you want?", "")}<h3 class="t-h2">Skip the audit and get a quote.</h3><p class="t-body c-muted">If one feature clearly needs building, you don’t need us to go looking for it.</p>${call("ink", "Get a quote")}</div>
+${terms([["You get", "The finished feature, for a fixed price agreed first"], ["Price", "From $7,500"], ["You pay", "Half at the start and half once you’ve accepted it"], ["Worth knowing", "The guarantee belongs to the audit, so it doesn’t cover a build"]])}
 </div>
 </section>
 
@@ -294,9 +331,9 @@ ${emailLine()}
 <div class="wrap">
 <div class="cta__panel ss-big">
 <h2 class="t-h1 balance" id="cta-title" data-split>Which feature would you want working in 14 days?</h2>
-<p class="t-body-l lead pretty" data-reveal style="--d:150">Bring it to a free 30-minute call. We’ll tell you whether it fits the audit, and if it doesn’t, we’ll say so.</p>
+<p class="t-body-l lead pretty" data-reveal style="--d:150">Bring it to a free 30-minute call. If we don’t think there’s $15,000 to find, we’ll tell you before you pay anything.</p>
 <div class="actions" data-reveal style="--d:250">${call()}</div>
-<p class="cta__email t-small" data-reveal style="--d:330"><span>P.S. If nothing turns out to be worth building, you get your money back.</span></p>
+<p class="cta__email t-small" data-reveal style="--d:330"><span>P.S. If we miss the $15,000 or the working version, you get all $1,500 back.</span></p>
 </div>
 </div>
 </section>
