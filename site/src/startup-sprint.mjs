@@ -92,10 +92,10 @@ const css = `<style>
 .ss-shot img{width:100%;height:100%;object-fit:cover;object-position:left top;border-radius:20px}
 .ss-shot figcaption{margin-top:18px;text-align:center}
 .ss-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
-.ss-results>div{display:flex;flex-direction:column;gap:14px;padding:4px 28px}
+.ss-results>div{display:flex;flex-direction:column;gap:14px;padding:4px clamp(12px,1.8vw,28px)}
 .ss-results>div:first-child{padding-left:0}.ss-results>div+div{border-left:1px solid var(--line)}
-.ss-results dt{display:flex;align-items:baseline;gap:8px;white-space:nowrap;font-weight:700;letter-spacing:-.04em;line-height:1;font-size:clamp(44px,5.4vw,76px)}
-.ss-results dt span{font-size:clamp(18px,1.9vw,26px);font-weight:600;letter-spacing:-.015em}
+.ss-results dt{display:flex;align-items:baseline;gap:8px;white-space:nowrap;font-weight:700;letter-spacing:-.04em;line-height:1;font-size:clamp(36px,4.4vw,64px)}
+.ss-results dt span{font-size:clamp(16px,1.6vw,22px);font-weight:600;letter-spacing:-.015em}
 .ss-results dd{margin:0;max-width:240px}
 .ss-gets .card{gap:var(--s56);min-height:0;justify-content:space-between}
 .ss-steps{width:100%;max-width:1040px;display:flex;flex-direction:column;gap:var(--s72)}
@@ -149,7 +149,7 @@ html:not(.js) .ss-play{display:none}
 .ss-hero .lead{font-size:17px;line-height:1.45}
 .ss-hero .actions,.ss-hero .btn,.ss-big .btn{width:100%}
 .ss-shot__box{aspect-ratio:4/3;border-width:5px}
-.ss-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 0}.ss-results>div{padding:0 0 0 18px;gap:10px}.ss-results dt{font-size:38px;gap:6px}.ss-results dt span{font-size:16px}.ss-results>div:nth-child(odd){padding:0 14px 0 0;border-left:0}
+.ss-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 0}.ss-results>div{padding:0 0 0 18px;gap:10px}.ss-results dt{font-size:34px;gap:6px}.ss-results dt span{font-size:15px}.ss-results>div:nth-child(odd){padding:0 12px 0 0;border-left:0}
 .ss-steps>li{grid-template-columns:minmax(0,1fr);gap:16px}.ss-steps>li::after{display:none}
 .ss-n{width:52px;height:26px;margin:0}
 .ss-art{margin-top:20px}.ss-art__bar{padding:14px 18px}.ss-art__in{grid-template-columns:minmax(0,1fr);gap:24px;padding:18px}
