@@ -22,8 +22,8 @@ const results = [
 
 // Three headers to choose from. Same offer, same page underneath.
 const headers = {
-  a: `We’ll plan and price up to 3 stuck features and get the best one working in 14 days <span class="c-muted">by building alongside your team, so you go from “it’s on the roadmap” to</span> <span class="u">“here, try it.”</span>`,
-  b: `OhMyPod was live in 21 days. FX Quant took 12. Give us 14 and we’ll get your most wanted feature working, <span class="c-muted">so you go from “it’s on the roadmap” to</span> <span class="u">“here, try it.”</span>`,
+  a: `We’ll plan and price up to 3 stuck features and get the best one working in 14 days <span class="c-muted">by building alongside your team, so you go from “it’s on the roadmap” to</span> <span class="u nb">“here, try it.”</span>`,
+  b: `OhMyPod was live in 21 days. FX Quant took 12. Give us 14 and we’ll get your most wanted feature working, <span class="c-muted">so you go from “it’s on the roadmap” to</span> <span class="u nb">“here, try it.”</span>`,
   c: `Up to 3 stuck features planned and priced, and the best one working in 14 days. <span class="c-muted">If none of them is worth building,</span> <span class="u">you get your money back.</span>`,
 };
 
@@ -75,7 +75,7 @@ const css = `<style>
 .nav__links,.nav__burger,.menu{display:none!important}
 .nav .nav__cta{display:inline-flex!important}
 .ss-hero h1{max-width:1120px;line-height:1.08;text-wrap:balance}
-.ss-hero .u{white-space:nowrap;text-decoration:underline;text-decoration-color:var(--cobalt);text-decoration-thickness:.07em;text-underline-offset:.13em}
+.ss-hero .nb{white-space:nowrap}.ss-hero .u{text-decoration:underline;text-decoration-color:var(--cobalt);text-decoration-thickness:.07em;text-underline-offset:.13em}
 .ss-hero.hero{padding-top:36px;padding-bottom:var(--s56);gap:24px}
 .ss-hero .lead{max-width:800px}
 .ss-hero .btn,.ss-big .btn{height:64px;border-radius:32px;padding:0 32px 0 34px;font-size:20px}
