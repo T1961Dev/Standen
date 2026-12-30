@@ -20,17 +20,13 @@ const results = [
   ["Exit", "Sold", "Tomas’s first SaaS, at seventeen"],
 ];
 
-// Three headers to choose from. Same offer, same page underneath.
-const headers = {
-  a: `We’ll plan and price up to 3 stuck features and get the best one working in 14 days <span class="c-muted">by building alongside your team, so you go from “it’s on the roadmap” to</span> <span class="u nb">“here, try it.”</span>`,
-  b: `OhMyPod was live in 21 days. FX Quant took 12. Give us 14 and we’ll get your most wanted feature working, <span class="c-muted">so you go from “it’s on the roadmap” to</span> <span class="u nb">“here, try it.”</span>`,
-  c: `Up to 3 stuck features planned and priced, and the best one working in 14 days. <span class="c-muted">If none of them is worth building,</span> <span class="u">you get your money back.</span>`,
-};
+// The audit leads, the client results support it.
+const headline = `We’ll audit your backlog, price up to 3 stuck features and get the best one working in 14 days, <span class="c-muted">so you go from “it’s on the roadmap” to</span> <span class="u nb">“here, try it.”</span>`;
 
 const row = (a, b, on = false) => `<li${on ? ' class="on"' : ""}><span>${esc(a)}</span><span>${esc(b)}</span></li>`;
 const steps = [
   {
-    t: "Pick what’s stuck", d: "You bring up to three features that keep slipping. Together we choose the one to get working first.",
+    t: "We audit what’s stuck", d: "You bring up to three features that keep slipping. We look at who needs them and how they’d fit your product, then choose one to get working first.",
     label: "Your backlog", note: "Example",
     art: `<ul class="ex">${row("Bulk import for new customers", "Working version", true)}${row("Usage reports", "Plan and price", true)}${row("Approval flow for bigger teams", "Plan and price", true)}${row("Dark mode", "Can wait")}</ul>`,
     notes: [["Three at most", "A short list means each one gets a proper answer."], ["One goes first", "We pick the feature your customers or your team would use soonest."]],
@@ -56,7 +52,7 @@ const steps = [
 ];
 
 const faqs = [
-  ["What will I have after two weeks?", "A small working version of one feature that your team can try, and a costed plan for up to three. It shows you whether the idea is worth finishing. It isn’t a finished feature for all your customers."],
+  ["What will I have after two weeks?", "An audit of up to three features, with a costed plan for each and a small working version of the best one that your team can try. It shows you whether the idea is worth finishing. It isn’t a finished feature for all your customers."],
   ["What exactly is guaranteed?", "If nothing turns out to be worth building, you get the full $1,500 back. You decide that, and you tell us on the final call. You’d keep the plans, and the working version would stay with us. We agree the full terms before you pay."],
   ["What do you need from us?", "Up to three features you want looked at, the access you’re happy to give, and one person who knows the product for a few hours."],
   ["We already have developers. Does this still work?", "Yes. We can work in your stack, follow how your team already does things and hand over at the end. Your team can also take the plans and build from them."],
@@ -117,11 +113,11 @@ const css = `<style>
 }
 </style>`;
 
-export function startupSprint(version = "a") {
+export function startupSprint() {
   const p = {
-    path: version === "a" ? "/startup-sprint" : `/startup-sprint-${version}`,
+    path: "/startup-sprint",
     title: "Startup Backlog Sprint | Standen",
-    description: "Up to three stuck features planned and priced, and the best one working in 14 days. $1,500, refunded if nothing is worth building.",
+    description: "A two-week audit of your backlog: up to three stuck features priced, and the best one working in 14 days. $1,500, refunded if nothing is worth building.",
     lang: "en-US",
     noindex: true,
     cta: false,
@@ -138,12 +134,12 @@ ${c.shot ? `<div class="work-card__media" data-cursor="View case study">${img(c.
 <div class="ss-ba"><div><p class="t-label c-muted">Before</p><p class="t-body">${esc(before)}</p></div>
 <div><p class="t-label c-muted">After</p><ul>${after.map((t) => `<li class="t-body"><span class="bullet"></span><span>${esc(t)}</span></li>`).join("")}</ul></div></div></a>`;
   const body = `<section class="wrap hero ss-hero" aria-labelledby="hero-title">
-<p class="t-small c-muted">From the people who built OhMyPod, ShelfExact and FX Quant</p>
+<p class="t-small c-muted">OhMyPod live in 21 days. FX Quant built in 12. Scrapr built and sold.</p>
 ${pill("For startup founders", "")}
-<h1 class="t-title" id="hero-title">${headers[version]}</h1>
-<p class="t-body-l c-muted lead pretty">You choose the features. We plan and price them all and build the best one with your team, while your engineers stay on the roadmap. <strong style="color:var(--ink);font-weight:600">$1,500, fixed.</strong></p>
+<h1 class="t-title" id="hero-title">${headline}</h1>
+<p class="t-body-l c-muted lead pretty">A two-week audit alongside your team. You’ll know what’s worth building, what it costs and what to drop, and you’ll have the best feature to try. <strong style="color:var(--ink);font-weight:600">$1,500, fixed.</strong></p>
 <div class="actions">${call()}</div>
-<p class="t-body">P.S. ${version === "c" ? "You decide that on the final call, and you keep the plans either way." : "If nothing turns out to be worth building, you get your money back."}</p>
+<p class="t-body">P.S. If nothing turns out to be worth building, you get your money back.</p>
 </section>
 
 <section class="wrap" aria-label="Products we’ve built">
@@ -159,7 +155,7 @@ ${pill("For startup founders", "")}
 </section>
 
 <section class="wrap section stack" id="how-it-works" aria-labelledby="method-title">
-${head("method-title", "How it works", "How we get a stuck feature working in 14 days.")}
+${head("method-title", "How it works", "How the two-week audit works.")}
 <ol class="ss-steps">${steps.map((s, i) => `<li><span class="ss-n t-label" aria-hidden="true">${num(i)}</span><div><h3 class="t-h2">${esc(s.t)}</h3><p class="t-body-l c-muted pretty">${esc(s.d)}</p>
 <div class="ss-art" data-reveal><div class="ss-art__bar"><span class="t-label">${esc(s.label)}</span><span class="t-small c-muted">${esc(s.note)}</span></div><div class="ss-art__in">${s.art === "shot" ? img(shelf.shot, "", "(max-width: 899px) 90vw, 540px") : s.art}<ul class="ss-notes">${s.notes.map(([a, b]) => `<li><span class="bullet"></span><p class="t-body c-muted"><strong class="c-ink" style="color:var(--ink)">${esc(a)}</strong>${esc(b)}</p></li>`).join("")}</ul></div></div></div></li>`).join("")}</ol>
 ${bigCall()}
@@ -181,7 +177,7 @@ ${head("offer-title", "The offer", "Worth building, or your money back.")}
 <div class="grid-2" data-stagger>
 <article class="option option--ink" data-reveal>
 <div class="option__top"><span class="t-label c-on-ink">The Startup Backlog Sprint</span><h3 class="t-title">$1,500</h3><p class="t-body c-muted">If nothing turns out to be worth building, you get all of it back.</p></div>
-${terms([["You get", "One feature working, and a costed plan for up to three"], ["It takes", "Two weeks, alongside your team"], ["You keep", "The plans, either way"]])}
+${terms([["You get", "An audit of up to three features, a costed plan for each and the best one working"], ["It takes", "Two weeks, alongside your team"], ["You keep", "The plans, either way"]])}
 ${call("light")}
 </article>
 <article class="option" id="fixed-quote" data-reveal>

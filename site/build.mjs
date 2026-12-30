@@ -65,7 +65,7 @@ const pages = [
   P.home(), P.work(), P.whatWeBuild(), ...SERVICES.map(P.service), P.approach(), P.about(), P.contact(),
   ...CASES.map(P.caseStudy), insightsHub(insights),
   ...insights.map((it) => (it.designed && it.type === "comparison" ? comparison(it, insights) : article(it, insights))),
-  profitSprint(), startupSprint(), startupSprint("b"), startupSprint("c"), P.faqs(), P.legal("privacy"), P.legal("terms"), P.notFound(), P.thankYou(),
+  profitSprint(), startupSprint(), P.faqs(), P.legal("privacy"), P.legal("terms"), P.notFound(), P.thankYou(),
 ];
 const seen = new Set();
 for (const p of pages) {
