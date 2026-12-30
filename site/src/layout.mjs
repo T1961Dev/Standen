@@ -79,7 +79,7 @@ export const ld = {
 
 /* ---------- Document ---------- */
 export function page(p) {
-  const { path, title, description, body, schema = [], noindex = false, og = "/assets/og/default.png", ogType = "website", current = "", cta: withCta = true, head = "", version = "", core = false, navAction = null, lang = "en-GB" } = p;
+  const { path, title, description, body, schema = [], noindex = false, og = "/assets/og/default.png", ogType = "website", current = "", cta: withCta = true, head = "", version = "", core = false, navAction = null, bare = false, lang = "en-GB" } = p;
   const canonical = abs(path);
   const graph = [ld.org(), ld.person(), ld.website(), ...schema];
   const v = version ? `?v=${version}` : "";
@@ -122,12 +122,12 @@ ${head}<script src="/assets/js/site.js${v}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-${nav(current, navAction)}
+${bare ? `<header class="wrap bare">${lockup("", "/")}</header>` : nav(current, navAction)}
 <main id="main">
 ${body}
 </main>
 ${withCta ? cta() : ""}
-${footer()}
+${bare ? bareFooter() : footer()}
 </body>
 </html>
 `;
@@ -161,6 +161,12 @@ export function cta() {
 </div>
 </div>
 </section>`;
+}
+
+// Landing pages: the logo and the legal links only, so the one thing to do is book.
+function bareFooter() {
+  return `<footer class="footer footer--bare"><div class="wrap"><hr class="rule"></div>
+<div class="wrap bare-foot t-small"><p>© 2026 Standen Ltd</p><p><a class="link" href="/privacy">Privacy</a><a class="link" href="/terms">Terms</a></p></div></footer>`;
 }
 
 function footer() {

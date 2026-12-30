@@ -856,3 +856,9 @@ a.way .t-h3::after { content: "→"; font-weight: 400; color: var(--muted); tran
   .js [data-reveal], .js [data-split] { opacity: 1 !important; transform: none !important; clip-path: none !important; animation: none !important; }
   .w > span { transform: none !important; animation: none !important; }
 }
+
+/* ---- Landing pages without a menu: `bare: true` ---- */
+.bare { display: flex; justify-content: center; padding-top: 28px; padding-bottom: 12px; }
+.footer--bare { padding-top: 0; }
+.bare-foot { display: flex; justify-content: space-between; gap: 24px; padding-top: 24px; padding-bottom: 32px; color: var(--muted); }
+.bare-foot p:last-child { display: flex; gap: 20px; }
