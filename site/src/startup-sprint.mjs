@@ -264,7 +264,7 @@ export function startupSprint() {
 <p class="t-small c-muted">OhMyPod launched in 21 days. FX Quant built in 12. Scrapr built and sold.</p>
 ${pill("For startup founders", "")}
 <h1 class="t-h1 balance" id="hero-title">${headline}</h1>
-<p class="t-body-l c-muted lead pretty">We audit up to three jobs that keep pulling your engineers off the roadmap. Then we build the fix inside your existing system, alongside your team, with no handover. <strong style="color:var(--ink);font-weight:600">The audit is $1,500. Builds start at $7,500.</strong></p>
+<p class="t-body-l c-muted lead pretty">We audit up to three jobs that keep pulling your engineers off the roadmap. Then we build the fix inside your existing system, alongside your team, with no handover.</p>
 <div class="actions">${call()}</div>
 <p class="t-body">P.S. If we can’t find $15,000 a year, you get all $1,500 back. <a class="link" style="text-decoration:underline;text-underline-offset:.2em" href="#calculation">See how we work it out</a></p>
 </section>
