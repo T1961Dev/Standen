@@ -179,7 +179,6 @@ html:not(.js) .ss-play{display:none}
 .ss-art{margin-top:20px}.ss-art__bar{padding:14px 18px}.ss-art__in{grid-template-columns:minmax(0,1fr);gap:24px;padding:18px}
 .belt li{padding:0 20px}.code__in{inset:auto 12px 14px}.made{grid-template-columns:minmax(0,.55fr) minmax(0,1fr)}.ui{padding:18px 14px}.rk{padding:0 14px;gap:12px}.rk .chip{font-size:13px;padding:7px 9px}.plan{padding:0 16px}.item{grid-template-columns:54px minmax(0,1fr) 52px;gap:10px;font-size:14px}.fork{grid-template-columns:auto minmax(36px,1fr) minmax(0,166px)}.hub{padding:14px 12px;width:66px;font-size:14px}.end{padding:0 14px;font-size:15px}.end small{font-size:13px}
 }
-.ss-facts{padding-top:var(--s72)}
 @media (max-width:899px){.ss-case__top{padding:16px 20px}.ss-case__in{grid-template-columns:minmax(0,1fr)}.ss-case__copy{padding:24px 20px;gap:24px}.ss-case__pic{min-height:260px}.ss-case__pic>img{left:20px;top:20px;height:calc(100% - 20px)}.ss-swap{position:static;gap:20px;padding:28px 20px}.ss-swap img{width:140px;height:140px}}
 .ss-two{width:100%;display:flex;flex-direction:column;gap:var(--s56);padding-top:var(--s56)}
 </style>`;
@@ -271,10 +270,6 @@ ${pill("For startup founders", "")}
 
 <section class="wrap" aria-label="Products we’ve built">
 <figure class="ss-shots"><div class="ss-shots__in">${img(scrapr.shot, "l", "(max-width: 899px) 55vw, 590px", true)}${img(fx.shot, "r", "(max-width: 899px) 55vw, 590px", true)}${img(shelf.shot, "c", "(max-width: 899px) 80vw, 740px", true)}</div><figcaption class="t-small c-muted">Scrapr, ShelfExact and FX Quant, all built by Standen</figcaption></figure>
-</section>
-
-<section class="wrap ss-facts" aria-label="Offer at a glance">
-<dl class="facts" data-reveal>${[["You pick", "Up to three jobs"], ["We find", "$15,000 a year of engineering time"], ["You pay", "$1,500 upfront"], ["If we can’t find it", "Full refund"]].map(([k, v]) => `<div><dt class="t-small c-muted">${esc(k)}</dt><dd class="t-h3">${esc(v)}</dd></div>`).join("")}</dl>
 </section>
 
 <section class="wrap section stack" id="how-it-works" aria-labelledby="method-title">
