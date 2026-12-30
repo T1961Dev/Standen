@@ -79,12 +79,12 @@ export const ld = {
 
 /* ---------- Document ---------- */
 export function page(p) {
-  const { path, title, description, body, schema = [], noindex = false, og = "/assets/og/default.png", ogType = "website", current = "", cta: withCta = true, head = "", version = "", core = false, navAction = null } = p;
+  const { path, title, description, body, schema = [], noindex = false, og = "/assets/og/default.png", ogType = "website", current = "", cta: withCta = true, head = "", version = "", core = false, navAction = null, lang = "en-GB" } = p;
   const canonical = abs(path);
   const graph = [ld.org(), ld.person(), ld.website(), ...schema];
   const v = version ? `?v=${version}` : "";
   return `<!DOCTYPE html>
-<html lang="en-GB"${core ? ' class="core"' : ""}>
+<html lang="${lang}"${core ? ' class="core"' : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -95,7 +95,7 @@ ${noindex ? "" : `<link rel="canonical" href="${canonical}">`}
 <meta name="author" content="Tomas Jones">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="Standen">
-<meta property="og:locale" content="en_GB">
+<meta property="og:locale" content="${lang.replace("-", "_")}">
 <meta property="og:type" content="${ogType}">
 <meta property="og:title" content="${esc(title)}">
 ${description ? `<meta property="og:description" content="${esc(description)}">` : ""}
