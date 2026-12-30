@@ -156,6 +156,8 @@ html:not(.js) .ss-play{display:none}
 .ss-notes{display:flex;flex-direction:column;gap:24px}
 .ss-notes li{display:flex;gap:14px}.ss-notes .bullet{margin-top:8px}
 .ss-notes strong{display:block;font-weight:600;margin-bottom:4px}
+.faq-list .faq{padding-bottom:12px}.faq-list .faq summary{padding-bottom:16px}.faq-list .faq__body{margin-top:0}.faq-list .faq__body p{padding-bottom:16px}
+@media (max-width:899px){.faq-list .faq{padding-bottom:8px}.faq-list .faq summary{padding-bottom:12px}.faq-list .faq__body p{padding-bottom:12px}}
 .ss-stack{width:100%;display:grid;gap:24px}
 .ss-case{background:var(--paper);border-radius:24px;overflow:hidden}
 .ss-case__top{display:flex;justify-content:space-between;gap:16px;padding:20px 32px;border-bottom:1px solid var(--line)}
