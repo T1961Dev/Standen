@@ -195,7 +195,7 @@ ${pill("Founder")}
 ${principles()}
 <section class="wrap section--120" aria-labelledby="own-title">
 <div class="panel own" data-reveal>
-<div class="own__text">${pill("Our own product", "")}<h2 class="t-h2" id="own-title">Work for clients, and a product of our own.</h2><p class="t-body c-muted">Scrapr is a lead-generation platform bringing lead collection, enrichment and export into one workflow. Built and developed by Tomas.</p>${btn("ink", "Explore our work", "/work")}</div>
+<div class="own__text">${pill("Built and sold", "")}<h2 class="t-h2" id="own-title">Work for clients, and a product built and sold.</h2><p class="t-body c-muted">Scrapr is a lead-generation platform bringing lead collection, enrichment and export into one workflow. Built and developed by Tomas.</p>${btn("ink", "Explore our work", "/work")}</div>
 <a class="own__shot" href="${caseUrl(scrapr)}" aria-label="Scrapr case study" data-cursor="View case study">${img(scrapr.shot, "", "(max-width: 899px) 130vw, 860px")}</a>
 </div>
 </section>`;
