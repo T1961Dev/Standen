@@ -156,10 +156,21 @@ html:not(.js) .ss-play{display:none}
 .ss-notes{display:flex;flex-direction:column;gap:24px}
 .ss-notes li{display:flex;gap:14px}.ss-notes .bullet{margin-top:8px}
 .ss-notes strong{display:block;font-weight:600;margin-bottom:4px}
-.ss-cases .work-card__media{height:clamp(220px,27vw,350px)}
+.ss-stack{width:100%;display:grid;gap:24px}
+.ss-case{background:var(--paper);border-radius:24px;overflow:hidden}
+.ss-case__top{display:flex;justify-content:space-between;gap:16px;padding:20px 32px;border-bottom:1px solid var(--line)}
+.ss-case__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.ss-case__copy{display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:32px}
+.ss-case__copy .t-title{font-size:clamp(28px,3vw,44px)}
+.ss-case__pic{position:relative;overflow:hidden;background:var(--stone);min-height:440px}
+.ss-case__pic>img{position:absolute;left:40px;top:40px;height:calc(100% - 40px);width:auto;max-width:none;border-radius:16px 0 0;object-fit:cover;object-position:0 0}
+.ss-swap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:32px}
+.ss-swap ul{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:400px}
+.ss-swap li{background:var(--white);color:var(--muted);border-radius:0 20px 20px 0;padding:10px 18px 10px 14px;font-size:16px;line-height:1.2;text-decoration:line-through;text-decoration-color:var(--cobalt);text-decoration-thickness:2px}
+.ss-swap img{width:200px;height:200px}
 .ss-ba{display:grid;gap:16px}
 .ss-ba li{display:flex;gap:12px}.ss-ba li+li{margin-top:8px}.ss-ba .bullet{margin-top:8px}
-.ss-ba>div{padding-top:16px;border-top:1px solid var(--line)}
+.ss-case .ss-ba>div>.t-label{margin-bottom:8px}.ss-ba>div{padding-top:16px;border-top:1px solid var(--line)}
 @media (max-width:899px){
 .ss-hero.hero{padding-top:12px;gap:18px}.ss-hero h1{font-size:34px;line-height:1.06}
 .ss-shots .c{width:76%}.ss-shots .l,.ss-shots .r{width:54%}
@@ -169,6 +180,7 @@ html:not(.js) .ss-play{display:none}
 .belt li{padding:0 20px}.code__in{inset:auto 12px 14px}.made{grid-template-columns:minmax(0,.55fr) minmax(0,1fr)}.ui{padding:18px 14px}.rk{padding:0 14px;gap:12px}.rk .chip{font-size:13px;padding:7px 9px}.plan{padding:0 16px}.item{grid-template-columns:54px minmax(0,1fr) 52px;gap:10px;font-size:14px}.fork{grid-template-columns:auto minmax(36px,1fr) minmax(0,166px)}.hub{padding:14px 12px;width:66px;font-size:14px}.end{padding:0 14px;font-size:15px}.end small{font-size:13px}
 }
 .ss-facts{padding-top:var(--s72)}
+@media (max-width:899px){.ss-case__top{padding:16px 20px}.ss-case__in{grid-template-columns:minmax(0,1fr)}.ss-case__copy{padding:24px 20px;gap:24px}.ss-case__pic{min-height:260px}.ss-case__pic>img{left:20px;top:20px;height:calc(100% - 20px)}.ss-swap{position:static;gap:20px;padding:28px 20px}.ss-swap img{width:140px;height:140px}}
 .ss-two{width:100%;display:flex;flex-direction:column;gap:var(--s56);padding-top:var(--s56)}
 </style>`;
 
@@ -240,11 +252,14 @@ export function startupSprint() {
   const by = (slug) => CASES.find((c) => c.slug === slug);
   const [oh, shelf, fx, scrapr] = ["ohmypod", "shelfexact", "fx-quant-research-platform", "scrapr-io"].map(by);
   const bigCall = (note) => `<div class="ss-act ss-big" data-reveal>${call()}${note ? `<p class="t-small c-muted">${esc(note)}</p>` : ""}</div>`;
-  const result = (c, title, before, after) => `<a class="work-card" href="/case-studies/${c.slug}" data-reveal>
-<div class="work-card__media" data-cursor="View case study">${c.shot ? img(c.shot, "shot", "(max-width: 899px) 120vw, 700px") : `<img class="logo" src="/assets/img/${c.logo}" width="240" height="240" alt="${esc(c.name)} logo" loading="lazy" decoding="async">`}</div>
-<div><h3 class="t-h2 balance">${esc(title)}</h3></div>
-<div class="ss-ba"><div><p class="t-label c-muted">Before</p><p class="t-body">${esc(before)}</p></div>
-<div><p class="t-label c-muted">After</p><ul>${after.map((t) => `<li class="t-body"><span class="bullet"></span><span>${esc(t)}</span></li>`).join("")}</ul></div></div></a>`;
+  // One wide panel per project, told as the manual work it took over. Every fact comes from CASES or the client's own case study form.
+  const story = (c, tag, title, before, after, art) => `<article class="ss-case" data-reveal>
+<div class="ss-case__top"><h3 class="t-label">${esc(c.name)}</h3><span class="t-label c-cobalt">${esc(tag)}</span></div>
+<div class="ss-case__in"><div class="ss-case__copy"><p class="t-title balance">${esc(title)}</p>
+<div class="ss-ba"><div><p class="t-label c-muted">Before</p><p class="t-body-l">${esc(before)}</p></div>
+<div><p class="t-label c-muted">Now</p><ul>${after.map((t) => `<li class="t-body-l"><span class="bullet"></span><span>${esc(t)}</span></li>`).join("")}</ul></div></div></div>
+<div class="ss-case__pic">${art || img(c.shot, "", "(max-width: 899px) 120vw, 900px")}</div></div></article>`;
+  const swap = `<div class="ss-swap"><ul aria-label="What it replaced">${["DMs", "Email", "Calendly links", "Spreadsheets", "Forms"].map((t) => `<li>${t}</li>`).join("")}</ul><img src="/assets/img/${oh.logo}" width="240" height="240" alt="OhMyPod logo" loading="lazy" decoding="async"></div>`;
   const body = `<section class="wrap hero ss-hero" aria-labelledby="hero-title">
 <p class="t-small c-muted">OhMyPod launched in 21 days. FX Quant built in 12. Scrapr built and sold.</p>
 ${pill("For startup founders", "")}
@@ -283,12 +298,12 @@ ${call("light", "Get a quote")}
 </section>
 
 <section class="wrap section stack ss-cases" id="results" aria-labelledby="work-title">
-${head("work-title", "Case studies", "Shipped, launched and sold.", "Four products we’ve built, and what happened next.")}
-<div class="work-grid">
-${result(oh, "Launched in 21 days. About 500 beta sign-ups.", "A founder with a clear idea and no product to show for it.", ["Built and launched in 21 days", "About 500 people signed up for the beta", "The founder owns the code, database and hosting"])}
-${result(fx, "A full research platform in 12 days.", "Market data, backtesting and signals scattered across different places.", ["Everything in one platform", "Automated backtesting", "Delivered in 12 days"])}
-${result(shelf, "One product on web, iOS and Android.", "Stock in several locations, with no single place to keep track of it.", ["Three platforms, one inventory system", "Scan, receive, move and audit stock in one place"])}
-${result(scrapr, "Built from scratch, then sold.", "Slow manual research to find leads, check them and export them.", ["Collecting, enriching and exporting leads in one product", "Sold by Tomas at seventeen"])}
+${head("work-title", "Case studies", "Scattered, manual work, turned into software.", "Four builds, and the work each one took over.")}
+<div class="ss-stack">
+${story(oh, "Built in 21 days", "Five ways of booking a podcast guest, replaced by one.", "Hosts and guests pieced each booking together through DMs, email, Calendly links, spreadsheets and forms.", ["Matching, scheduling and requests in one product", "A fixed price, agreed before the build", "Tom’s team has kept building on the code since"], swap)}
+${story(fx, "Built in 12 days", "Trading ideas tested automatically.", "Market data, backtesting and signals were scattered, so it was hard to get from raw data to a decision.", ["Backtests run automatically", "Live market data feeds into one place", "Tests and signals side by side in one dashboard"])}
+${story(scrapr, "Built and sold", "Sales leads found without the manual research.", "Sales teams researched leads themselves, or bought lists that were often out of date.", ["Leads collected, enriched and exported in one place", "Email addresses and phone numbers for decision-makers"])}
+${story(shelf, "Web, iOS and Android", "Five stock jobs, handled in one app.", "Growing businesses held stock in several places, with no single way to keep track of it.", ["Scan, receive, move, track and audit stock in one app", "Works across every location"])}
 </div>
 <figure class="quote-panel" data-reveal="scale"><blockquote class="t-title balance">${esc(oh.quote.long)}</blockquote><figcaption>${person(oh.quote)}</figcaption></figure>
 ${bigCall("These were full product builds. They aren’t audit results.")}
