@@ -11,6 +11,7 @@ import { page } from "./src/layout.mjs";
 import * as P from "./src/pages.mjs";
 import { profitSprint } from "./src/profit-sprint.mjs";
 import { startupSprint } from "./src/startup-sprint.mjs";
+import { opsAudit, waitlist } from "./src/resources.mjs";
 import { loadInsights, insightsHub, article, comparison } from "./src/insights.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -53,10 +54,10 @@ fs.rmSync(path.join(OUT, "assets/icons"), { recursive: true, force: true });
 copy(path.join(ROOT, "js/vercel-analytics.js"), path.join(OUT, "assets/js/vercel-analytics.js"));
 copy(path.join(ROOT, "js/ga4.js"), path.join(OUT, "assets/js/ga4.js"));
 
-// Kept from the previous site, untouched: the legal.standen.io pages and the waitlist and audit pages.
+// Kept from the previous site: the legal.standen.io pages, untouched, and the script that runs the waitlist form.
 copy(path.join(ROOT, "legal"), path.join(OUT, "legal"));
 copy(path.join(ROOT, "assets/fonts"), path.join(OUT, "assets/fonts"));
-for (const [src, dest] of [["waitlist.html", "waitlist/index.html"], ["audit.html", "audit/index.html"], ["waitlist.js", "waitlist.js"], ["home.css", "home.css"], ["home.js", "home.js"], ["logo.png", "logo.png"], ["js/vercel-analytics.js", "js/vercel-analytics.js"], ["js/ga4.js", "js/ga4.js"], ["js/nav-menu.js", "js/nav-menu.js"]]) copy(path.join(ROOT, src), path.join(OUT, dest));
+for (const [src, dest] of [["waitlist.js", "waitlist.js"], ["home.css", "home.css"], ["home.js", "home.js"], ["logo.png", "logo.png"], ["js/vercel-analytics.js", "js/vercel-analytics.js"], ["js/ga4.js", "js/ga4.js"], ["js/nav-menu.js", "js/nav-menu.js"]]) copy(path.join(ROOT, src), path.join(OUT, dest));
 
 /* ---------- Pages ---------- */
 const version = crypto.createHash("sha1").update(fs.readFileSync(path.join(HERE, "static/css/site.css"))).update(fs.readFileSync(path.join(HERE, "static/js/site.js"))).digest("hex").slice(0, 8);
@@ -65,7 +66,7 @@ const pages = [
   P.home(), P.work(), P.whatWeBuild(), ...SERVICES.map(P.service), P.approach(), P.about(), P.contact(),
   ...CASES.map(P.caseStudy), insightsHub(insights),
   ...insights.map((it) => (it.designed && it.type === "comparison" ? comparison(it, insights) : article(it, insights))),
-  profitSprint(), startupSprint(), P.faqs(), P.legal("privacy"), P.legal("terms"), P.notFound(), P.thankYou(),
+  profitSprint(), startupSprint(), opsAudit(), waitlist(path.join(ROOT, "waitlist.html")), P.faqs(), P.legal("privacy"), P.legal("terms"), P.notFound(), P.thankYou(),
 ];
 const seen = new Set();
 for (const p of pages) {

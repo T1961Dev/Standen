@@ -1,11 +1,11 @@
 // Startup Backlog Audit (at /startup-sprint): the startup version of the agency Sprint page (profit-sprint.mjs),
 // composed from the same shared layout, components and motion.
 import { SITE, CASES } from "./data.mjs";
-import { esc, btn, pill, img, avatar, heading, faqAccordion, ld, MARK } from "./layout.mjs";
+import { esc, btn, pill, img, avatar, heading, faqAccordion, emailLine, ld, MARK } from "./layout.mjs";
 
 const booking = SITE.calendar + "?utm_source=standen&utm_medium=website&utm_campaign=startup_sprint";
 // Every button goes straight to the calendar, so booking takes one tap from anywhere on the page.
-const call = (type = "primary", label = "Book a free call") => btn(type, label, booking);
+const call = (type = "primary", label = "Book a free fit call") => btn(type, label, booking);
 const head = (id, label, title, lead) => heading({ pill: label, title, lead }).replace('<h2 class="t-title balance"', '<h2 class="t-title balance" id="' + id + '"');
 const terms = (rows) => `<dl class="terms">${rows.map(([k, v]) => `<div><dt class="t-small">${esc(k)}</dt><dd class="t-body">${esc(v)}</dd></div>`).join("")}</dl>`;
 const num = (i) => String(i + 1).padStart(2, "0");
@@ -70,15 +70,12 @@ const faqs = [
 const keepTags = `<script>(function(){var q=new URLSearchParams(location.search);document.querySelectorAll('a[href*="calendly.com/standen"]').forEach(function(a){var u=new URL(a.href);["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){if(q.get(k))u.searchParams.set(k,q.get(k))});a.href=u})})()</script>`;
 
 
-// Only this page: one button and no menu, a header that can hold a long headline, result cards and the step timeline.
+// Only this page: a header that can hold a long headline, the product shots and the step timeline.
 const css = `<style>
-.nav__links,.nav__burger,.menu{display:none!important}
-.nav .nav__cta{display:inline-flex!important}
-.ss-hero h1{max-width:1120px;line-height:1.08;text-wrap:balance}
+.ss-hero h1{max-width:1240px}
 .ss-hero .nb{white-space:nowrap}.ss-hero .u{text-decoration:underline;text-decoration-color:var(--cobalt);text-decoration-thickness:.07em;text-underline-offset:.13em}
 .ss-hero.hero{padding-top:36px;padding-bottom:var(--s56);gap:24px}
 .ss-hero .lead{max-width:800px}
-.ss-hero .btn,.ss-big .btn{height:64px;border-radius:32px;padding:0 32px 0 34px;font-size:20px}
 .ss-act{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 .ss-shots{max-width:1180px;margin:0 auto}
 .ss-shots__in{position:relative;display:grid;align-items:center;justify-items:center}
@@ -145,10 +142,7 @@ html:not(.js) .ss-play{display:none}
 .ss-ba li{display:flex;gap:12px}.ss-ba li+li{margin-top:8px}.ss-ba .bullet{margin-top:8px}
 .ss-ba>div{padding-top:16px;border-top:1px solid var(--line)}
 @media (max-width:899px){
-.ss-cases .work-card__media--quote{height:auto;gap:28px}
-.ss-hero.hero{padding-top:12px;gap:18px}.ss-hero h1{font-size:31px;line-height:1.12}
-.ss-hero .lead{font-size:17px;line-height:1.45}
-.ss-hero .actions,.ss-hero .btn,.ss-big .btn{width:100%}
+.ss-hero.hero{padding-top:12px;gap:18px}.ss-hero h1{font-size:34px;line-height:1.06}
 .ss-shots .c{width:76%}.ss-shots .l,.ss-shots .r{width:54%}
 .ss-steps>li{grid-template-columns:minmax(0,1fr);gap:16px}.ss-steps>li::after{display:none}
 .ss-n{width:52px;height:26px;margin:0}
@@ -212,21 +206,21 @@ export function startupSprint() {
     noindex: true,
     cta: false,
     core: true,
-    navAction: ["Book a free call", booking],
+    navAction: ["Book a free fit call", booking],
     head: css,
   };
   const by = (slug) => CASES.find((c) => c.slug === slug);
   const [oh, shelf, fx, scrapr] = ["ohmypod", "shelfexact", "fx-quant-research-platform", "scrapr-io"].map(by);
   const bigCall = (note) => `<div class="ss-act ss-big" data-reveal>${call()}${note ? `<p class="t-small c-muted">${esc(note)}</p>` : ""}</div>`;
   const result = (c, title, before, after) => `<a class="work-card" href="/case-studies/${c.slug}" data-reveal>
-${c.shot ? `<div class="work-card__media" data-cursor="View case study">${img(c.shot, "shot", "(max-width: 899px) 120vw, 700px")}</div>` : `<div class="work-card__media work-card__media--quote" data-cursor="View case study"><p class="t-h2 balance">${esc(c.quote.short)}</p>${person(c.quote)}</div>`}
+<div class="work-card__media" data-cursor="View case study">${c.shot ? img(c.shot, "shot", "(max-width: 899px) 120vw, 700px") : `<img class="logo" src="/assets/img/${c.logo}" width="240" height="240" alt="${esc(c.name)} logo" loading="lazy" decoding="async">`}</div>
 <div><h3 class="t-h2 balance">${esc(title)}</h3></div>
 <div class="ss-ba"><div><p class="t-label c-muted">Before</p><p class="t-body">${esc(before)}</p></div>
 <div><p class="t-label c-muted">After</p><ul>${after.map((t) => `<li class="t-body"><span class="bullet"></span><span>${esc(t)}</span></li>`).join("")}</ul></div></div></a>`;
   const body = `<section class="wrap hero ss-hero" aria-labelledby="hero-title">
 <p class="t-small c-muted">OhMyPod launched in 21 days. FX Quant built in 12. Scrapr built and sold.</p>
 ${pill("For startup founders", "")}
-<h1 class="t-title" id="hero-title">${headline}</h1>
+<h1 class="t-h1 balance" id="hero-title">${headline}</h1>
 <p class="t-body-l c-muted lead pretty">A two-week audit alongside your team. You’ll know what’s worth building, what it costs and what to drop, and you’ll have the best feature to try. <strong style="color:var(--ink);font-weight:600">$1,500, fixed.</strong></p>
 <div class="actions">${call()}</div>
 <p class="t-body">P.S. If nothing turns out to be worth building, you get your money back.</p>
@@ -257,6 +251,7 @@ ${result(fx, "A full research platform in 12 days.", "Market data, backtesting a
 ${result(shelf, "One product on web, iOS and Android.", "Stock in several locations, with no single place to keep track of it.", ["Three platforms, one inventory system", "Scan, receive, move and audit stock in one place"])}
 ${result(scrapr, "Built from scratch, then sold.", "Slow manual research to find leads, check them and export them.", ["Collecting, enriching and exporting leads in one product", "Sold by Tomas at seventeen"])}
 </div>
+<figure class="quote-panel" data-reveal="scale"><blockquote class="t-title balance">${esc(oh.quote.long)}</blockquote><figcaption>${person(oh.quote)}</figcaption></figure>
 ${bigCall("These were full product builds. The audit is a smaller way to start.")}
 </section>
 
@@ -264,12 +259,12 @@ ${bigCall("These were full product builds. The audit is a smaller way to start."
 ${head("offer-title", "The offer", "Worth building, or your money back.")}
 <div class="grid-2" data-stagger>
 <article class="option option--ink" data-reveal>
-<div class="option__top"><span class="t-label c-on-ink">The Startup Backlog Audit</span><h3 class="t-title">$1,500</h3><p class="t-body c-muted">If nothing turns out to be worth building, you get all of it back.</p></div>
+<div class="option__top"><span class="t-label c-on-ink">The Startup Backlog Audit</span><h3 class="t-h2">$1,500</h3><p class="t-body c-muted">If nothing turns out to be worth building, you get all of it back.</p></div>
 ${terms([["You get", "An audit of up to three features, a costed plan for each and the best one working"], ["It takes", "Two weeks, alongside your team"], ["You keep", "The plans, either way"]])}
 ${call("light")}
 </article>
 <article class="option" id="fixed-quote" data-reveal>
-<div class="option__top"><span class="t-label c-cobalt">Already know what you want?</span><h3 class="t-title">From $7,500</h3><p class="t-body c-muted">If one feature clearly needs building, skip the audit and get a quote.</p></div>
+<div class="option__top"><span class="t-label c-cobalt">Already know what you want?</span><h3 class="t-h2">From $7,500</h3><p class="t-body c-muted">If one feature clearly needs building, skip the audit and get a quote.</p></div>
 ${terms([["You get", "The finished feature, for a fixed price agreed first"], ["You pay", "Half at the start and half once you’ve accepted it"], ["Worth knowing", "The refund belongs to the audit, so it doesn’t cover a build"]])}
 ${call("ink", "Get a quote")}
 </article>
@@ -292,6 +287,7 @@ ${pill("Who builds it")}
 <section class="wrap section stack" aria-labelledby="faq-title">
 ${head("faq-title", "FAQs", "Frequently asked questions")}
 ${faqAccordion(faqs)}
+${emailLine()}
 </section>
 
 <section class="cta" id="book" aria-labelledby="cta-title">

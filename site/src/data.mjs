@@ -143,7 +143,7 @@ export const CASES = [
     lead: "Inventory SaaS across web, iOS and Android, giving growing businesses one place to scan, receive, move, track and audit inventory across multiple locations.",
     summary: "Inventory SaaS across web, iOS and Android. Built with Gabor to give growing businesses one place to scan, receive, move, track and audit inventory across multiple locations.",
     shot: { name: "shelfexact", widths: [640, 1024], w: 1024, h: 588, alt: "ShelfExact inventory dashboard" },
-    facts: [["Client", "Gabor"], ["Type", "Inventory SaaS"], ["Timeline", "To be confirmed"], ["Services", "Web, iOS and Android apps"]],
+    facts: [["Client", "Gabor"], ["Type", "Inventory SaaS"], ["Platforms", "Web, iOS and Android"], ["Services", "SaaS and mobile apps"]],
     challenge: "Growing businesses holding stock in more than one location need a single place to scan, receive, move, track and audit it.",
     delivered: "We built ShelfExact with Gabor as an inventory SaaS across web, iOS and Android, giving teams one place to scan, receive, move, track and audit inventory across multiple locations.",
     results: ["One product across web, iOS and Android", "Scan, receive, move, track and audit in one place", "Built for inventory across multiple locations"],

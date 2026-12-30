@@ -37,7 +37,7 @@ function engagement() {
 <article class="option" data-reveal>
 <div class="option__top"><span class="t-label c-cobalt">01</span><h3 class="t-h2">Initial product build</h3><p class="t-body c-muted">A clearly defined software project designed around a specific commercial objective.</p></div>
 ${terms([["Delivery", "14 days for suitable, agreed-scope projects"], ["Terms", "50% upfront, 50% on delivery"], ["Ownership", "You keep the custom software and source code"]])}
-${btn("ink", "Discuss a project", "/contact")}
+${btn("ink", "Discuss your project", "/contact")}
 </article>
 <article class="option option--ink" data-reveal>
 <div class="option__top"><span class="t-label c-on-ink">02</span><h3 class="t-h2">Ongoing engineering partnership</h3><p class="t-body c-muted">We work alongside your product team to keep improving and expanding your technology.</p></div>
@@ -57,14 +57,16 @@ ${accordion ? emailLine() : ""}
 
 const person = (q, cls = "") => `<div class="person${cls}">${avatar(q.img, q.name, "48")}<div><span class="t-label">${esc(q.name)}</span><span class="t-small c-on-ink">${esc(q.role)}</span></div></div>`;
 
+/** A client's words always sit in their own wide box, never in a project's picture. */
+const quotePanel = (q) => `<figure class="quote-panel" data-reveal="scale"><blockquote class="t-title balance">${esc(q.long)}</blockquote><figcaption>${person(q)}</figcaption></figure>`;
+const logoImg = (c) => `<img class="logo" src="/assets/img/${c.logo}" width="240" height="240" alt="${esc(c.name)} logo" loading="lazy" decoding="async">`;
+
 /* ---------- Home ---------- */
 export function home() {
   const shot = (c, cls, sizes, eager) => img(c.shot, cls, sizes, eager);
   const [oh, shelf, fx, scrapr] = CASES;
   const workCard = (c) => {
-    const media = c.quote
-      ? `<div class="work-card__media work-card__media--quote" data-cursor="View case study"><p class="t-h2">${esc(c.quote.short)}</p>${person(c.quote)}</div>`
-      : `<div class="work-card__media" data-cursor="View case study">${shot(c, "shot", "(max-width: 899px) 120vw, 700px")}</div>`;
+    const media = `<div class="work-card__media" data-cursor="View case study">${c.shot ? shot(c, "shot", "(max-width: 899px) 120vw, 700px") : logoImg(c)}</div>`;
     return `<a class="work-card" href="${caseUrl(c)}" data-reveal>${media}<div class="work-card__row"><h3 class="t-h3">${esc(c.name)}</h3>${tag(c.category)}</div><p class="t-body c-muted">${esc(c.summary)}</p></a>`;
   };
   const body = `<section class="wrap hero" aria-labelledby="hero-title">
@@ -73,7 +75,7 @@ ${pill("Independent product engineering", 'data-reveal style="--d:80"')}
 <h1 class="t-hero balance" id="hero-title" data-split style="--d:160">Build technology your<br class="br-d"> competitors can’t buy.</h1>
 <p class="t-body-l c-muted lead pretty" data-reveal style="--d:480">We work alongside ambitious B2B businesses to develop proprietary software that strengthens their services and creates lasting commercial value.</p>
 </div>
-<div class="actions" data-reveal style="--d:600">${btn("primary", "Discuss your next product", "/contact")}${btn("secondary", "Explore our work", "/work")}</div>
+<div class="actions" data-reveal style="--d:600">${btn("primary", "Discuss your project", "/contact")}${btn("secondary", "Explore our work", "/work")}</div>
 </section>
 <div class="wrap">
 <div class="showcase" role="img" aria-label="Software built by Standen: ShelfExact, Scrapr and FX Quant">
@@ -84,7 +86,7 @@ ${pill("Independent product engineering", 'data-reveal style="--d:80"')}
 </div>
 ${principles()}
 <section class="wrap section stack" aria-labelledby="build-title">
-${heading({ pill: "What we build", title: "Engineering for the way\nyour business works", lead: "Software built around how your business sells and delivers its services, so that it becomes part of what makes you different." }).replace('<h2 class="t-title balance"', '<h2 class="t-title balance" id="build-title"')}
+${heading({ pill: "What we build", title: "Engineering for the way\nyour business works.", lead: "Software built around how your business sells and delivers its services, so that it becomes part of what makes you different." }).replace('<h2 class="t-title balance"', '<h2 class="t-title balance" id="build-title"')}
 <div class="grid-2" data-stagger>
 ${SERVICES.map((s, i) => `<a class="card card--service" href="/what-we-build/${s.slug}" data-reveal><span class="t-label c-cobalt num">${num(i)}</span><div><h3 class="t-h2">${esc(s.name)}</h3><p class="t-body c-muted">${esc(s.lead)}</p></div></a>`).join("\n")}
 </div>
@@ -92,10 +94,11 @@ ${SERVICES.map((s, i) => `<a class="card card--service" href="/what-we-build/${s
 <div data-reveal>${btn("secondary", "Explore what we build", "/what-we-build")}</div>
 </section>
 <section class="wrap section stack" aria-labelledby="work-title">
-${heading({ pill: "Selected work", title: "Good engineering starts with\nunderstanding the business", lead: "Genuine projects, described as they are: the business context, what we developed and how the software fits into the client’s operations." }).replace('<h2 class="t-title balance"', '<h2 class="t-title balance" id="work-title"')}
+${heading({ pill: "Selected work", title: "Good engineering starts with\nunderstanding the business.", lead: "Genuine projects, described as they are: the business context, what we developed and how the software fits into the client’s operations." }).replace('<h2 class="t-title balance"', '<h2 class="t-title balance" id="work-title"')}
 <div class="work-grid">
 ${[oh, shelf, fx, scrapr].map(workCard).join("\n")}
 </div>
+${quotePanel(oh.quote)}
 <div data-reveal>${btn("secondary", "All work", "/work")}</div>
 </section>
 <section class="wrap section stack" aria-labelledby="approach-title">
@@ -129,24 +132,23 @@ ${faqSection("Frequently asked questions", faqItems(HOME_FAQS), true)}`;
 export function work() {
   const p = { path: "/work", title: "Work and case studies | Standen", description: "Genuine projects, described as they are: the business context, what we developed and how the software fits into the client’s operations." };
   const project = (c) => {
-    const media = c.quote
-      ? `<a class="project__quote" href="${caseUrl(c)}" data-reveal="scale" data-cursor="View case study"><blockquote class="t-title balance">${esc(c.quote.short)}</blockquote>${person(c.quote)}</a>`
-      : `<a class="project__media" href="${caseUrl(c)}" data-reveal="clip" data-cursor="View case study" aria-label="${esc(c.name)} case study">${img(c.shot, "", "(max-width: 899px) 115vw, 1040px", false, 'data-parallax="-0.05"')}</a>`;
+    const media = `<a class="project__media" href="${caseUrl(c)}" data-reveal="clip" data-cursor="View case study" aria-label="${esc(c.name)} case study">${c.shot ? img(c.shot, "", "(max-width: 899px) 115vw, 1040px", false, 'data-parallax="-0.05"') : logoImg(c)}</a>`;
     return `<article class="project">${media}
-<div class="project__info"><div class="project__id" data-reveal>${tag(c.category)}<h2 class="t-h2">${esc(c.name)}</h2>${btn("secondary", "Read case study", caseUrl(c), `aria-label="Read the ${esc(c.name)} case study"`, "only-d")}</div><p class="t-body-l c-muted pretty" data-reveal style="--d:100">${esc(c.summary)}</p>${btn("secondary", "Read case study", caseUrl(c), `aria-label="Read the ${esc(c.name)} case study" data-reveal`, "only-m")}</div>
+<div class="project__info"><div class="project__id" data-reveal>${tag(c.category)}<h2 class="t-h2">${esc(c.name)}</h2>${btn("secondary", "View case study", caseUrl(c), `aria-label="View the ${esc(c.name)} case study"`, "only-d")}</div><p class="t-body-l c-muted pretty" data-reveal style="--d:100">${esc(c.summary)}</p>${btn("secondary", "View case study", caseUrl(c), `aria-label="View the ${esc(c.name)} case study" data-reveal`, "only-m")}</div>
 </article>`;
   };
-  const body = `${pageHead({ pill: "Work", h1: "Good engineering starts with\nunderstanding the business", lead: p.description })}
+  const body = `${pageHead({ pill: "Work", h1: "Good engineering starts with\nunderstanding the business.", lead: p.description })}
 <div class="wrap projects">
 ${CASES.map(project).join("\n")}
-</div>`;
+</div>
+<section class="wrap section" aria-label="Testimonial">${quotePanel(CASES.find((c) => c.quote).quote)}</section>`;
   return { ...p, current: "/work", body, core: true, schema: [ld.page("CollectionPage", p), ld.list(CASES.map((c) => [c.name, caseUrl(c)])), ld.crumbs([["Home", "/"], ["Work", "/work"]])] };
 }
 
 /* ---------- What we build ---------- */
 export function whatWeBuild() {
   const p = { path: "/what-we-build", title: "What we build: proprietary software and applied AI | Standen", description: "Proprietary products, data and intelligence systems, applied AI and product development, built around how your business works." };
-  const body = `${pageHead({ pill: "What we build", h1: "Engineering for the way\nyour business works", lead: "Software built around how your business sells and delivers its services, so that it becomes part of what makes you different." })}
+  const body = `${pageHead({ pill: "What we build", h1: "Engineering for the way\nyour business works.", lead: "Software built around how your business sells and delivers its services, so that it becomes part of what makes you different." })}
 <section class="wrap section--96" aria-label="Expertise">
 <div class="rows">
 ${SERVICES.map((s, i) => `<a class="row row--expertise" href="/what-we-build/${s.slug}" data-reveal><span class="t-label c-cobalt">${num(i)}</span><h2 class="t-h2">${esc(s.name)}</h2><p class="t-body-l c-muted pretty">${esc(s.lead)}</p></a>`).join("\n")}
@@ -257,7 +259,7 @@ ${c.results.map((r, n) => `<li class="card card--result" data-reveal><span class
 </ol>
 <div class="involved" data-reveal><h3 class="t-label c-muted">What it involved</h3><ul class="tags">${c.involved.map((t) => `<li>${tag(t)}</li>`).join("")}</ul></div>
 </section>
-${c.quote ? `<section class="wrap section" aria-label="Testimonial"><figure class="quote-panel" data-reveal="scale"><blockquote class="t-title balance">${esc(c.quote.long)}</blockquote><figcaption>${person(c.quote)}</figcaption></figure></section>` : ""}
+${c.quote ? `<section class="wrap section" aria-label="Testimonial">${quotePanel(c.quote)}</section>` : ""}
 <section class="wrap section" aria-label="Next case study">
 <a class="panel next" href="${caseUrl(next)}" data-reveal><div><span class="t-label c-muted">Next case study</span><span class="t-title">${esc(next.name)}</span>${tag(next.category)}</div><span class="btn btn--ink" aria-hidden="true"><span>View case study</span><span class="btn__arrow"><svg viewBox="0 0 18 18" fill="none"><path d="M3.75 9H14.25M9.75 13.5L14.25 9L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 18 18" fill="none"><path d="M3.75 9H14.25M9.75 13.5L14.25 9L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>
 </section>`;
@@ -291,10 +293,10 @@ ${stepsGrid(true)}
 <section class="wrap section stack" aria-labelledby="related-title">
 <div class="heading">${pill("Selected work")}<h2 class="t-title balance" id="related-title" data-split>Related work</h2></div>
 <div class="grid-2" data-stagger>
-${related.map((c) => `<a class="related-card card-link" href="${caseUrl(c)}" data-reveal>${tag(c.category)}<h3 class="t-h2">${esc(c.name)}</h3><p class="t-body c-muted">${esc(c.short || c.lead)}</p><span class="arrow-link">Read case study <i aria-hidden="true">→</i></span></a>`).join("\n")}
+${related.map((c) => `<a class="related-card card-link" href="${caseUrl(c)}" data-reveal>${tag(c.category)}<h3 class="t-h2">${esc(c.name)}</h3><p class="t-body c-muted">${esc(c.short || c.lead)}</p><span class="arrow-link">View case study <i aria-hidden="true">→</i></span></a>`).join("\n")}
 </div>
 </section>
-${faqSection("Common questions", s.faqs, false)}`;
+${faqSection("Frequently asked questions", s.faqs, false)}`;
   const p = { path, title: s.title, description: s.description };
   return { ...p, current: "/what-we-build", body, schema: [ld.page("WebPage", p), ld.service(s, path), ld.faq(s.faqs), ld.crumbs([["Home", "/"], ["What we build", "/what-we-build"], [s.name, path]])] };
 }

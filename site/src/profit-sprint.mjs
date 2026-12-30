@@ -196,7 +196,7 @@ ${items(["Agencies without paying clients yet","Teams where every project is dif
 </section>
 
 <section class="wrap section stack" aria-labelledby="faq-title">
-${head("faq-title","FAQs","Fair questions")}
+${head("faq-title","FAQs","Frequently asked questions")}
 ${faqAccordion(faqs)}
 ${emailLine()}
 </section>
